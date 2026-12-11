@@ -13,3 +13,15 @@ export function ulid(now: number = Date.now()): string {
   for (let i = 0; i < 16; i++) rand += ALPHABET[(bytes[i] ?? 0) % 32];
   return time + rand;
 }
+
+/** When a ULID was made, as an ISO time; undefined for an id that is not one. */
+export function ulidTime(id: string): string | undefined {
+  if (id.length !== 26) return undefined;
+  let t = 0;
+  for (const ch of id.slice(0, 10)) {
+    const v = ALPHABET.indexOf(ch);
+    if (v < 0) return undefined;
+    t = t * 32 + v;
+  }
+  return t <= 8.64e15 ? new Date(t).toISOString() : undefined;
+}

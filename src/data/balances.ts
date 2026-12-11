@@ -1,6 +1,7 @@
 import { toBase } from "./base";
 import type { LedgerItem } from "./rules";
 import type { IsoDate, Minor, Person, SplitMode } from "./schema";
+import { ulidTime } from "./ulid";
 
 /** One thing that moved the balance with a person. amount > 0: they owe me. amount < 0: I owe them. */
 export interface Line {
@@ -15,6 +16,8 @@ export interface Line {
   rate?: string;
   /** Expense lines: what the item cost in full (the entry's or payment's amount, in its own currency). Derived, never stored. */
   total?: Minor;
+  /** When it was written down: the entry's createdAt, or when a plan payment's plan was made. Derived, never stored. */
+  at?: string;
 }
 
 export type ByCurrency = Record<string, Minor>;
@@ -26,10 +29,11 @@ export function personLines(personId: string, items: LedgerItem[]): Line[] {
     const x = it.type === "entry" ? it.entry : it.occ;
     const id = it.type === "entry" ? it.entry.id : `${it.occ.ruleId}@${it.date}`;
     const label = x.note || x.category || "Expense";
+    const at = it.type === "entry" ? it.entry.createdAt : ulidTime(it.occ.ruleId);
     if (x.kind === "settlement") {
       if (it.type !== "entry" || it.entry.personId !== personId) continue;
       const sign = it.entry.direction === "in" ? -1 : 1;
-      out.push({ id, date: it.date, label: "Settled up", amount: sign * x.amount, currency: x.currency, settlement: true });
+      out.push({ id, date: it.date, label: "Settled up", amount: sign * x.amount, currency: x.currency, settlement: true, at });
       continue;
     }
     if (x.kind !== "expense" || !x.split) continue;
@@ -37,7 +41,7 @@ export function personLines(personId: string, items: LedgerItem[]): Line[] {
     let amount = 0;
     if (paidBy === "me") amount = shares.find((s) => s.personId === personId)?.amount ?? 0;
     else if (paidBy === personId) amount = -(shares.find((s) => s.personId === "me")?.amount ?? 0);
-    if (amount !== 0) out.push({ id, date: it.date, label, amount, currency: x.currency, mode, rate: "rate" in x ? x.rate : undefined, total: x.amount });
+    if (amount !== 0) out.push({ id, date: it.date, label, amount, currency: x.currency, mode, rate: "rate" in x ? x.rate : undefined, total: x.amount, at });
   }
   // Same day: settlements come last, so a payment made today covers today's expenses.
   const rank = (l: Line) => (l.settlement ? 1 : 0);
@@ -59,25 +63,41 @@ export interface Statement {
 }
 
 /**
+ * The lines that are paid off: the largest group ending in a settlement that adds up to zero in every
+ * currency. What a payment covered is counted two ways:
+ * - by place: everything up to it in the list;
+ * - by when it was written down: what existed then, dated up to it. An expense added afterwards with the
+ *   payment's date or an earlier one sorts above the payment, and must not undo the settling.
+ */
+function paidOff(lines: Line[]): Set<Line> {
+  let best: Line[] = [];
+  const zero = (group: Line[]) => Object.values(sumBy(group)).every((v) => v === 0);
+  lines.forEach((s, i) => {
+    if (!s.settlement) return;
+    const upTo = lines.slice(0, i + 1);
+    const then = s.at ? lines.filter((l) => l === s || (l.date <= s.date && (!l.at || l.at < s.at!))) : [];
+    for (const group of [upTo, then]) if (group.length > best.length && zero(group)) best = group;
+  });
+  return new Set(best);
+}
+
+/**
  * Lines since the last settlement, with everything before it rolled into one carried balance.
- * `settledOnly` (People and the snapshot, since part payments exist): fold only at a fully settled point,
- * the last settlement after which every currency is at exactly zero, so after a part payment the unpaid
- * lines stay in view; a settlement still shown is a part payment and is labelled "Paid". The default is
- * the old rule, unchanged. The net is the same either way.
+ * `settledOnly` (People and the snapshot, since part payments exist): fold only what is fully paid off
+ * (paidOff), so after a part payment the unpaid lines stay in view; a settlement still shown is a part
+ * payment and is labelled "Paid". The default is the old rule, unchanged. The net is the same either way.
  */
 export function statementOf(lines: Line[], opts: { settledOnly?: boolean } = {}): Statement {
-  let last = -1;
+  let folded: Set<Line>;
   if (opts.settledOnly) {
-    const run: ByCurrency = {};
-    lines.forEach((l, i) => {
-      run[l.currency] = (run[l.currency] ?? 0) + l.amount;
-      if (l.settlement && Object.values(run).every((v) => v === 0)) last = i;
-    });
+    folded = paidOff(lines);
   } else {
+    let last = -1;
     lines.forEach((l, i) => { if (l.settlement) last = i; });
+    folded = new Set(lines.slice(0, last + 1));
   }
-  const earlier = last >= 0 ? sumBy(lines.slice(0, last + 1)) : {};
-  const recent = lines.slice(last + 1).map((l) => (opts.settledOnly && l.settlement ? { ...l, label: "Paid" } : l));
+  const earlier = folded.size ? sumBy(lines.filter((l) => folded.has(l))) : {};
+  const recent = lines.filter((l) => !folded.has(l)).map((l) => (opts.settledOnly && l.settlement ? { ...l, label: "Paid" } : l));
   return { earlier, lines: recent, net: sumBy(lines) };
 }
 
