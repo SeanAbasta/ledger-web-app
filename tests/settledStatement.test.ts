@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { personLines, statementOf } from "../src/data/balances";
+import { LedgerStore } from "../src/data/db";
+import { validateBundle } from "../src/data/exportImport";
+import { addEntry, loadAllEntries } from "../src/data/months";
 import { ledgerItems, type LedgerItem } from "../src/data/rules";
 import type { Entry, Rule } from "../src/data/schema";
 import { ulid } from "../src/data/ulid";
+import { settlesOf } from "../src/features/splits/settle";
 
 // Regression: after a full payment, an expense written down later with the same or an earlier date
 // sorted above the payment, so the statement never saw a zero and showed the whole history again.
@@ -67,5 +71,91 @@ describe("a full payment stays settled when something is added afterwards", () =
     const st = view(items);
     expect(st.lines.map((l) => l.date)).toEqual(["2026-09-08"]);
     expect(st.net).toEqual({ PHP: 200 });
+  });
+});
+
+describe("a payment in full remembers what it paid off", () => {
+  const a = shared("a", "2026-09-01", 500);
+  const b = shared("b", "2026-09-02", 300);
+  const full = item({ id: "s", date: "2026-09-10", createdAt: at("2026-09-10"), amount: 800, kind: "settlement", personId: "pat", direction: "in", settles: ["a", "b"] });
+
+  it("changing a paid expense later does not bring the history back, only the difference", () => {
+    const st = view([a, shared("b", "2026-09-02", 350), full]);
+    expect(st.lines).toEqual([]);
+    expect(st.earlier).toEqual({ PHP: 50 });
+    expect(st.net).toEqual({ PHP: 50 });
+  });
+
+  it("deleting a paid expense later leaves what is now owed back", () => {
+    const st = view([a, full]);
+    expect(st.lines).toEqual([]);
+    expect(st.earlier).toEqual({ PHP: -300 });
+  });
+
+  it("an old expense split with them only after the payment is listed, not hidden", () => {
+    const st = view([a, b, shared("newly", "2026-09-03", 200, at("2026-09-03")), full]);
+    expect(st.lines.map((l) => l.id)).toEqual(["newly"]);
+    expect(st.earlier).toEqual({ PHP: 0 });
+    expect(st.net).toEqual({ PHP: 200 });
+  });
+
+  it("what comes after is listed as before, with a part payment shown as Paid", () => {
+    const st = view([a, b, full, shared("next", "2026-09-11", 100), paid("part", "2026-09-12", 40)]);
+    expect(st.lines.map((l) => [l.id, l.label])).toEqual([["next", "Food"], ["part", "Paid"]]);
+  });
+
+  it("with the payment taken back (Undo or Delete), its lines are listed again", () => {
+    expect(ids([a, b])).toEqual(["a", "b"]);
+  });
+
+  it("paying the difference settles it completely again", () => {
+    const edited = [a, shared("b", "2026-09-02", 350), full];
+    const settles = settlesOf(personLines("pat", edited), "PHP", 50);
+    expect(settles).toEqual([]); // nothing new to list: the difference is all that is open
+    const rest = item({ id: "s2", date: "2026-09-20", createdAt: at("2026-09-20"), amount: 50, kind: "settlement", personId: "pat", direction: "in", settles });
+    const st = view([...edited, rest]);
+    expect(st.lines).toEqual([]);
+    expect(st.earlier).toEqual({ PHP: 0 });
+    expect(st.net).toEqual({ PHP: 0 });
+  });
+
+  it("an edited expense under an earlier payment stays folded after the next payment", () => {
+    const next = item({ id: "s2", date: "2026-09-20", createdAt: at("2026-09-20"), amount: 100, kind: "settlement", personId: "pat", direction: "in", settles: ["c"] });
+    const st = view([a, shared("b", "2026-09-02", 350), full, shared("c", "2026-09-15", 100), next]);
+    expect(st.lines).toEqual([]);
+    expect(st.net).toEqual({ PHP: 50 });
+  });
+});
+
+describe("settlesOf: what is kept on a payment", () => {
+  const lines = personLines("pat", [shared("a", "2026-09-01", 500), shared("u", "2026-09-02", 40, at("2026-09-02"), "USD"), paid("part", "2026-09-03", 100)]);
+
+  it("All of it lists every line in that currency, part payments included", () => {
+    expect(settlesOf(lines, "PHP", 400)).toEqual(["a", "part"]);
+    expect(settlesOf(lines, "USD", 40)).toEqual(["u"]);
+  });
+  it("Part of it keeps nothing, unless the part is the whole balance", () => {
+    expect(settlesOf(lines, "PHP", 400, 399)).toBeUndefined();
+    expect(settlesOf(lines, "PHP", 400, 400)).toEqual(["a", "part"]);
+    expect(settlesOf(lines, "PHP", -400, 400)).toEqual(["a", "part"]);
+  });
+  it("lines an earlier payment already lists are not listed again", () => {
+    const first = item({ id: "s", date: "2026-09-10", createdAt: at("2026-09-10"), amount: 500, kind: "settlement", personId: "pat", direction: "in", settles: ["a"] });
+    const later = personLines("pat", [shared("a", "2026-09-01", 500), first, shared("c", "2026-09-15", 100)]);
+    expect(settlesOf(later, "PHP", 100)).toEqual(["c"]);
+  });
+});
+
+describe("the list is stored and goes with the data", () => {
+  it("is kept by the store, read back onto the statement line, and accepted by import", async () => {
+    const store = await LedgerStore.open("settles-1");
+    await addEntry(store, { kind: "settlement", date: "2026-09-10", amount: 800, currency: "PHP", personId: "pat", direction: "in", settles: ["a", "b"] });
+    const entries = await loadAllEntries(store);
+    expect(entries[0]!.settles).toEqual(["a", "b"]);
+    expect(personLines("pat", entries.map((entry) => ({ type: "entry" as const, date: entry.date, entry })))[0]!.settles).toEqual(["a", "b"]);
+    const bundle = { format: "ledger-backup", version: 1, exportedAt: at("2026-09-11"), files: { "months/2026-09.json": { month: "2026-09", entries } } };
+    expect(validateBundle(bundle as never)).toEqual([]);
+    const broken = { ...bundle, files: { "months/2026-09.json": { month: "2026-09", entries: [{ ...entries[0]!, settles: "a" }] } } };
+    expect(validateBundle(broken as never)[0]).toMatch(/bad settles/);
   });
 });

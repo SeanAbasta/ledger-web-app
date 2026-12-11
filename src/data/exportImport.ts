@@ -27,6 +27,7 @@ function entryProblem(e: unknown): string | undefined {
   for (const k of ["accountId", "toAccountId", "refundOf"]) if (e[k] !== undefined && typeof e[k] !== "string") return `bad ${k}`;
   if (e.nextBill !== undefined && e.nextBill !== true) return "bad nextBill";
   if (e.tripId !== undefined && typeof e.tripId !== "string") return "bad tripId";
+  if (e.settles !== undefined && !(Array.isArray(e.settles) && e.settles.every((x) => typeof x === "string"))) return "bad settles";
   if (e.local !== undefined && !(isObj(e.local) && Number.isInteger(e.local.amount) && (e.local.amount as number) > 0 && typeof e.local.currency === "string" && /^[A-Za-z]{3}$/.test(e.local.currency))) return "bad local amount";
   return shapeProblem(e as unknown as Entry)?.toLowerCase();
 }

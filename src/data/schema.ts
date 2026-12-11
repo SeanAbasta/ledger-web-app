@@ -62,6 +62,9 @@ export interface Entry {
   personId?: string;
   /** Settlement entries: "in" = they paid me, "out" = I paid them. */
   direction?: "in" | "out";
+  /** Settlements that cleared the balance: the statement lines they paid off (entry ids, or planId@date for
+   *  plan payments), so those stay settled even if one is edited or deleted later. Older copies keep it. */
+  settles?: string[];
   createdAt: Stamp;
   updatedAt: Stamp;
   /** Tombstone, so deletes survive merges. */

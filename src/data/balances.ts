@@ -18,6 +18,8 @@ export interface Line {
   total?: Minor;
   /** When it was written down: the entry's createdAt, or when a plan payment's plan was made. Derived, never stored. */
   at?: string;
+  /** A payment in full: the ids of the lines it paid off. */
+  settles?: string[];
 }
 
 export type ByCurrency = Record<string, Minor>;
@@ -33,7 +35,7 @@ export function personLines(personId: string, items: LedgerItem[]): Line[] {
     if (x.kind === "settlement") {
       if (it.type !== "entry" || it.entry.personId !== personId) continue;
       const sign = it.entry.direction === "in" ? -1 : 1;
-      out.push({ id, date: it.date, label: "Settled up", amount: sign * x.amount, currency: x.currency, settlement: true, at });
+      out.push({ id, date: it.date, label: "Settled up", amount: sign * x.amount, currency: x.currency, settlement: true, at, settles: it.entry.settles });
       continue;
     }
     if (x.kind !== "expense" || !x.split) continue;
@@ -84,13 +86,17 @@ function paidOff(lines: Line[]): Set<Line> {
 /**
  * Lines since the last settlement, with everything before it rolled into one carried balance.
  * `settledOnly` (People and the snapshot, since part payments exist): fold only what is fully paid off
- * (paidOff), so after a part payment the unpaid lines stay in view; a settlement still shown is a part
- * payment and is labelled "Paid". The default is the old rule, unchanged. The net is the same either way.
+ * (paidOff, and what payments in full list), so after a part payment the unpaid lines stay in view; a
+ * settlement still shown is a part payment and is labelled "Paid". The default is the old rule, unchanged. The net is the same either way.
  */
 export function statementOf(lines: Line[], opts: { settledOnly?: boolean } = {}): Statement {
   let folded: Set<Line>;
   if (opts.settledOnly) {
     folded = paidOff(lines);
+    // A payment in full lists what it paid off: that stays folded even if one of those is edited or
+    // deleted later, and the difference shows as the earlier balance.
+    const listed = new Set(lines.flatMap((l) => l.settles ?? []));
+    for (const l of lines) if (l.settles || listed.has(l.id)) folded.add(l);
   } else {
     let last = -1;
     lines.forEach((l, i) => { if (l.settlement) last = i; });

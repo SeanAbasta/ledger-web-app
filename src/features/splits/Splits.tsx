@@ -15,7 +15,7 @@ import { useLedger } from "../../ui/Ledger";
 import { UNDO_FAILED, useToast } from "../../ui/Toast";
 import { modeLabel } from "../../ui/splitLabels";
 import { copyImage, downloadImage, renderStatement } from "./snapshot";
-import { partCheck } from "./settle";
+import { partCheck, settlesOf } from "./settle";
 import { isSettled, splitSettled } from "./settledGroups";
 
 interface Row {
@@ -81,6 +81,7 @@ export function Splits({ initialPerson }: { initialPerson?: string } = {}) {
     for (const [cur, amt] of nonZero(sumBy(r.lines))) {
       theyPaid = amt > 0;
       said.push(formatMinor(partMinor ?? Math.abs(amt), cur));
+      const settles = settlesOf(r.lines, cur, amt, partMinor);
       const e = await addEntry(store, {
         kind: "settlement",
         date: today(),
@@ -91,6 +92,7 @@ export function Splits({ initialPerson }: { initialPerson?: string } = {}) {
         personId: r.person.id,
         direction: amt > 0 ? "in" : "out",
         accountId: acct || accounts[0]?.id,
+        ...(settles ? { settles } : {}),
       });
       made.push({ month: e.date.slice(0, 7), id: e.id });
     }

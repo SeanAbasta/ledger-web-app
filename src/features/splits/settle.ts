@@ -1,3 +1,4 @@
+import type { Line } from "../../data/balances";
 import { formatMinor } from "../../data/money";
 import type { Minor } from "../../data/schema";
 
@@ -14,4 +15,14 @@ export function partCheck(balance: Minor, typed: Minor | null, currency: string,
   const remaining = most - typed;
   if (!remaining) return { remaining, line: "That settles it." };
   return { remaining, line: theyOwe ? `${name} will still owe you ${formatMinor(remaining, currency)}` : `You will still owe ${name} ${formatMinor(remaining, currency)}` };
+}
+
+/**
+ * What a payment keeps as paid off (`Entry.settles`) when it clears `currency`: every line in it that no
+ * earlier payment in full already lists. Undefined for a part payment, which leaves the lines open.
+ */
+export function settlesOf(lines: Line[], currency: string, balance: Minor, partMinor?: number): string[] | undefined {
+  if (partMinor !== undefined && partMinor !== Math.abs(balance)) return undefined;
+  const listed = new Set(lines.flatMap((l) => l.settles ?? []));
+  return lines.filter((l) => l.currency === currency && !l.settles && !listed.has(l.id)).map((l) => l.id);
 }
