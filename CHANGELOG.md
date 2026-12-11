@@ -2,6 +2,13 @@
 
 What changed in each version, newest first. To get a new version into your own copy, see "Keeping your copy up to date" in the [README](README.md). Updates only replace the app's code. They never change your data repo or your browser's copy.
 
+## V2.1.5 (2026-12-11)
+
+A second bug fix for People. Your balances were always right.
+
+- **Changing a paid item no longer reopens the history.** After someone paid you in full, editing or deleting one of the expenses that payment covered listed everything again. Now the payment remembers what it paid off: the statement stays settled and only the difference shows, as "Earlier balance".
+- This applies to payments you record from this version on. Update both computers: a payment recorded on an older copy is not remembered this way. An older copy still reads data saved by this one.
+
 ## V2.1.4 (2026-12-11)
 
 A bug fix for People. Nothing about your data changes, and your balances were always right.

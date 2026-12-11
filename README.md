@@ -4,7 +4,7 @@ A personal expense tracker that runs in the browser. It replaced a spreadsheet.
 
 Your data is kept in your browser first and synced between your computers through a private GitHub repository that you own. There is no server run by anyone else, no account to create and nothing to pay for.
 
-Latest version: V2.1.4. [Changelog](CHANGELOG.md).
+Latest version: V2.1.5. [Changelog](CHANGELOG.md).
 
 Travel arrived in V2.1.0. Beyond that, later releases are fixes and small improvements.
 
@@ -49,7 +49,7 @@ A Month and Year switch at the top.
 Balances per person and per currency, with a running balance on each line.
 
 - Split modes are: they owe it all, you owe it all, even, and custom amounts.
-- Settle up takes all of a balance or part of it, never more than the balance. Undo is available.
+- Settle up takes all of a balance or part of it, never more than the balance. Undo is available. Once a balance is paid in full, what it covered stays off the statement.
 - Snapshot turns a person's statement into an image you can copy or save.
 
 ### Coming up
@@ -177,7 +177,7 @@ Your copy does not update by itself. When the author releases a new version:
 - If you forked, open your fork's page and click Sync fork, then Update branch. The site rebuilds and redeploys in about a minute.
 - If you cloned, pull the new changes into your copy and push them to your repo.
 
-Then reload the app, and accept the update if you installed it. An update only replaces the app's code. It does not touch your data repo or your browser's copy. If a release ever changes how data is stored, its notes will say what to do. Recent releases store nothing new, so an older copy keeps working with data saved by a newer one, but update both computers so they show the same screens. [CHANGELOG.md](CHANGELOG.md) lists what changed in each version.
+Then reload the app, and accept the update if you installed it. An update only replaces the app's code. It does not touch your data repo or your browser's copy. If a release ever changes how data is stored, its notes will say what to do. Releases so far have only added to what is stored, so an older copy keeps working with data saved by a newer one, but update both computers so they show the same screens. [CHANGELOG.md](CHANGELOG.md) lists what changed in each version.
 
 ### Limits
 
@@ -215,6 +215,7 @@ Ledger is deployed and in daily use. Sync between a Mac and a Windows PC has bee
 
 | Version | What changed |
 |---|---|
+| V2.1.5 | Bug fix: editing or deleting a paid item no longer reopens a settled statement |
 | V2.1.4 | Bug fix: settling stays settled when an expense is added afterwards |
 | V2.1.3 | People: settled people are tucked under a Settled up section |
 | V2.1.2 | Travel: one word per thing, a Statements tab, the running trip opens directly, a fuller concluded record |
