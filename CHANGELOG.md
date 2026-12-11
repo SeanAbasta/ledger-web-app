@@ -2,6 +2,12 @@
 
 What changed in each version, newest first. To get a new version into your own copy, see "Keeping your copy up to date" in the [README](README.md). Updates only replace the app's code. They never change your data repo or your browser's copy.
 
+## V2.1.4 (2026-12-11)
+
+A bug fix for People. Nothing about your data changes, and your balances were always right.
+
+- **Settling stays settled.** If you added an expense after someone paid you in full, dated that same day or earlier, their statement showed the whole history again, with the payment near the bottom. Now only what was added after the payment is listed, on People and in the Snapshot image. This also tidies statements it already happened to.
+
 ## V2.1.3 (2026-11-13)
 
 A small patch for People. Nothing about your data changes, so an older copy keeps working.
