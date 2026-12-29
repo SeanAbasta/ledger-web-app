@@ -16,13 +16,8 @@ export function modeAfterPayer(mode: SplitMode, paidBy: string): SplitMode {
 
 export type Preview = { lines: string[] } | { error: string };
 
-/**
- * Who owes whom, worked out live by the save path itself (`splitFromForm`), so the line is exactly what
- * Save stores. Picked names that are not saved people yet stand in as placeholders (their lower-case
- * name as id), so nothing is written. Undefined while the amount is empty or not a number.
- * An installment shows each payment's split ("each payment").
- */
-export function splitPreview(form: SplitFormState, amountText: string, currency: string, people: Person[], kind: "one-off" | "recurring" | "installment", count: string, original?: { amount: Minor; split: Split }): Preview | undefined {
+/** The split Save would store for what is typed (one payment of an installment), with the people named in it. */
+export function splitShape(form: SplitFormState, amountText: string, currency: string, people: Person[], kind: "one-off" | "recurring" | "installment", count: string, original?: { amount: Minor; split: Split }) {
   const minor = parseMinor(amountText, currency);
   if (!minor) return undefined;
   const n = Number(count);
@@ -35,6 +30,20 @@ export function splitPreview(form: SplitFormState, amountText: string, currency:
     return { error: e instanceof Error ? e.message : "Check the split" };
   }
   const name = (id: string) => named.find((p) => p.id === id)?.name ?? form.kept.find((k) => k.id === id || keptKey(k.id) === id)?.name.concat(" (removed)") ?? people.find((p) => p.id === id)?.name ?? "Someone";
+  return { split, perPayment, name };
+}
+
+/**
+ * Who owes whom, worked out live by the save path itself (`splitFromForm`), so the line is exactly what
+ * Save stores. Picked names that are not saved people yet stand in as placeholders (their lower-case
+ * name as id), so nothing is written. Undefined while the amount is empty or not a number.
+ * An installment shows each payment's split ("each payment").
+ */
+export function splitPreview(form: SplitFormState, amountText: string, currency: string, people: Person[], kind: "one-off" | "recurring" | "installment", count: string, original?: { amount: Minor; split: Split }): Preview | undefined {
+  const shape = splitShape(form, amountText, currency, people, kind, count, original);
+  if (!shape) return undefined;
+  if ("error" in shape) return { error: shape.error! };
+  const { split, name } = shape;
   const each = kind === "installment" ? " each payment" : "";
   const payer = split.paidBy === "me" ? "you" : name(split.paidBy);
   return {

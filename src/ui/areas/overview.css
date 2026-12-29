@@ -1,0 +1,176 @@
+/* Overview, Money left, month end: styles for this area only. Sizes follow the drawings overview*, money-left*,
+   month-end, twelve-months, salary and the desk- ones. */
+.ov-home, .ov-col { display: flex; flex-direction: column; min-width: 0; font-size: calc(17px * var(--ts)); }
+.ov-home p, .ov-col p, .ov-money p, .ov-end p, .ov-salary p, .ov-table p, .ov-catsheet p { margin: 0; }
+
+/* "‹ Dec ›" */
+.ov-step.nav { display: flex; align-items: center; gap: 0; margin-right: 4px; }
+.ov-step.nav button.ov-arrow { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; }
+.ov-step.nav button.ov-arrow:disabled { opacity: 0.3; }
+.ov-step.nav button.ov-arrow .icon { width: 24px; height: 24px; }
+.ov-step.nav .ov-word { display: inline-flex; align-items: center; justify-content: center; gap: 2px; min-width: 56px; min-height: 44px; padding: 0; border: 0; background: none; font: 400 calc(20px * var(--ts)) var(--fig); color: var(--ink); white-space: nowrap; }
+.bar:has(.ov-step) h1 { flex: none; }
+.bar:has(.ov-step) { gap: 4px; }
+/* At large text on a narrow phone the title and the month give a little, so the gear stays on screen. */
+@media (max-width: 400px) {
+  .bar .ov-step.nav button.ov-arrow { width: 36px; }
+  .bar:has(.ov-step) h1 { font-size: min(calc(30px * var(--ts)), 7.6vw); }
+  .bar .ov-step.nav .ov-word { min-width: 0; font-size: min(calc(20px * var(--ts)), 5.4vw); }
+}
+.ov-col > .ov-step { align-self: flex-start; margin-left: -14px; }
+
+.ov-hero { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; }
+.ov-hero .v { font: 300 calc(52px * var(--hero-scale))/1.15 var(--fig); letter-spacing: -0.01em; white-space: nowrap; }
+.ov-hero .v small { font-size: 0.54em; }
+.ov-hero em { font: 400 calc(28px * var(--hero-scale))/1 var(--fig); font-style: normal; }
+.ov-hero.long .v { font-size: calc(44px * var(--hero-scale)); }
+.ov-say { font-size: calc(17px * var(--ts)); }
+.ov-say b { font-weight: 600; }
+.ov-good { color: var(--good-ink); }
+.ov-warn { color: var(--warn-ink); font-weight: 600; font-style: normal; }
+.ov-blue { color: var(--accent-ink); font-weight: 600; }
+.ov-note { padding-top: 8px !important; font-size: calc(13px * var(--ts)); color: var(--sub); }
+.ov-acct .tag { margin: 0; }
+.ov-trip { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 2px; min-height: 28px; font-size: calc(15px * var(--ts)); color: var(--sub); cursor: pointer; }
+.ov-trip b { margin-right: 4px; font-weight: 600; color: var(--warn-ink); }
+.ov-trip .icon { width: 16px; height: 16px; flex: none; }
+.ov-trip:focus-visible { outline: var(--ring); }
+
+/* Category bar and list. */
+.ov-cbar { display: flex; gap: 2px; height: 28px; margin: 16px 0 6px; border-radius: 6px; overflow: hidden; }
+.ov-cbar i { display: block; flex-basis: 0; min-width: 2px; background: var(--tone, currentColor); }
+.ov-cats ul { margin: 0; padding: 0; list-style: none; }
+.ov-cats li > * { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 30px; font-size: calc(16px * var(--ts)); }
+.ov-cats li > button { cursor: pointer; }
+.ov-cats li > button:focus-visible { outline: var(--ring); outline-offset: -2px; border-radius: 6px; }
+.ov-cats li span { flex: 1; min-width: 0; }
+.ov-cats li small { padding-left: 6px; font-size: calc(13px * var(--ts)); color: var(--sub); }
+.ov-cats li b { font: 400 calc(17px * var(--ts)) var(--fig); white-space: nowrap; }
+
+/* Calendar. */
+.ov-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 12px; text-align: center; }
+.ov-cal u { height: 18px; font-size: calc(13px * var(--ts)); line-height: 18px; text-decoration: none; color: var(--sub); }
+.ov-cal > button, .ov-cal > span[class] { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; height: 36px; border: 1px solid transparent; border-radius: 6px; font-size: calc(14px * var(--ts)); }
+.ov-calbox.small .ov-cal > button, .ov-calbox.small .ov-cal > span[class] { height: 30px; }
+.ov-cal > button { cursor: pointer; }
+.ov-cal > button.light, .ov-cal > span.light { background: var(--cal-light); }
+.ov-cal > button.usual, .ov-cal > span.usual { background: var(--cal-usual); }
+.ov-cal > button.heavy, .ov-cal > span.heavy { background: var(--cal-heavy); color: var(--cal-heavy-ink); }
+.ov-cal > button.later, .ov-cal > span.later { color: var(--sub); }
+.ov-cal > button.plan, .ov-cal > span.plan { border: 1px dashed var(--sub); color: var(--sub); }
+.ov-cal > button.now, .ov-cal > span.now { border: 2px solid var(--accent-data); font-weight: 600; }
+.ov-cal > button:focus-visible { outline: var(--ring); outline-offset: 1px; }
+
+/* Lines that lead somewhere. */
+.ov-link { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 4px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.ov-link.static { cursor: default; }
+.ov-link:focus-visible { outline: var(--ring); outline-offset: -2px; border-radius: 6px; }
+.ov-link .m { flex: 1; min-width: 0; }
+.ov-link small { display: block; font-size: calc(13px * var(--ts)); color: var(--sub); }
+.ov-link .a { font: 400 calc(17px * var(--ts)) var(--fig); white-space: nowrap; }
+.ov-link .go { display: inline-flex; flex: none; }
+.ov-link .go .icon { width: 22px; height: 22px; }
+.ov-rows.bottom { margin-top: 14px; border-top: 1px solid var(--line); }
+.ov-rows .ov-link { min-height: 46px; padding: 0; }
+.ov-rows .ov-link:last-child { border-bottom: 0; }
+.ov-col .ov-rows { margin-top: 28px; }
+.ov-col .ov-rows .ov-link { min-height: 52px; }
+.ov-inline { all: unset; position: relative; font-weight: 600; color: var(--accent-ink); cursor: pointer; }
+.ov-inline::before { content: ""; position: absolute; inset: -12px -6px; }
+.ov-inline:focus-visible { outline: var(--ring); }
+.ov-pay { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; flex: none; height: 44px; padding: 0 16px; border: 1.5px solid var(--ink); border-radius: 12px; font-size: calc(15px * var(--ts)); font-weight: 600; cursor: pointer; }
+.ov-pay:focus-visible { outline: var(--ring); outline-offset: 2px; }
+
+/* Money left and month end. */
+.ov-later { margin-top: 12px; border-top: 1px solid var(--line); }
+.ov-link .go.down { transform: rotate(90deg); }
+.ov-bar { height: 12px; margin: 8px 0; border-radius: 6px; background: var(--bar-empty); overflow: hidden; }
+.ov-bar i { display: block; height: 100%; background: var(--ink); }
+.ov-bar.short i { background: var(--warn); }
+.ov-kv { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 4px 0; font-size: calc(15px * var(--ts)); }
+.ov-kv > span:last-child { font: 400 calc(17px * var(--ts)) var(--fig); white-space: nowrap; }
+.ov-kv .pos { color: var(--good-ink); }
+.ov-kv.back { padding-top: 10px; }
+.ov-h2 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; padding: 13px 0 4px; font-size: calc(17px * var(--ts)); font-weight: 600; }
+.ov-h2 span { font: 400 calc(17px * var(--ts)) var(--fig); color: var(--sub); }
+.ov-msg { margin: 12px 0 0 !important; padding: 12px 14px; border-radius: 12px; background: var(--fill); font-size: calc(15px * var(--ts)); }
+.ov-end .ov-rows { margin-top: 24px; border-top: 1px solid var(--line); }
+@media (max-width: 700px) {
+  .ov-end { display: flex; flex-direction: column; min-height: calc(100dvh - var(--tabs-total) - var(--bar-h) - 56px); }
+  .ov-end .ov-rows { margin-top: auto; }
+  .ov-home { min-height: calc(100dvh - var(--tabs-total) - var(--bar-h) - 56px); }
+  .ov-home > .ov-rows { margin-top: auto; }
+  /* The gap above the lines stays when the page is full (large text): the page scrolls instead. */
+  .ov-home > .ov-calbox { margin-bottom: 14px; }
+  main[data-tab="Overview"] .body { padding-top: 4px; }
+}
+
+.ov-months, .ov-year { display: flex; align-items: stretch; gap: 6px; height: 170px; margin: 20px 0 14px; }
+.ov-year { height: 130px; margin: 12px 0 0; position: relative; }
+.ov-months > button, .ov-year > button { all: unset; box-sizing: border-box; flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; text-align: center; font-size: calc(13px * var(--ts)); color: var(--sub); cursor: pointer; }
+.ov-months > button i, .ov-year > button i { display: block; flex: none; border-radius: 4px 4px 0 0; background: var(--cal-usual); }
+.ov-months > button.on i, .ov-year > button.on i { background: var(--ink); }
+.ov-months > button.on, .ov-year > button.on { color: var(--ink); font-weight: 600; }
+.ov-months > button.neg i { background: var(--warn); }
+.ov-months > button:focus-visible, .ov-year > button:focus-visible { outline: var(--ring); border-radius: 4px; }
+.ov-facts { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+
+.ov-table { font-size: calc(14px * var(--ts)); }
+.ov-tr { display: grid; grid-template-columns: 52px 1fr 1fr 1fr; align-items: center; min-height: 40px; border-bottom: 1px solid var(--line); text-align: right; font: 400 calc(15px * var(--ts)) var(--fig); }
+.ov-tr > span:first-child { text-align: left; font-family: var(--font); }
+.ov-tr.head { min-height: 30px; font: 400 calc(13px * var(--ts)) var(--font); color: var(--sub); }
+.ov-tr.low { background: var(--fill); }
+.ov-tr button { all: unset; display: block; min-height: 40px; line-height: 40px; width: 100%; cursor: pointer; }
+.ov-tr button:focus-visible { outline: var(--ring); }
+.ov-table [role="table"] + .ov-kv { padding-top: 12px; }
+
+.ov-salary .ap-row input { width: 130px; }
+.ov-salary .ap-link { min-height: 44px; }
+
+/* Sheets: a category, and the month picker. */
+.ov-sheethead { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.ov-sheethead h3 { display: flex; align-items: center; gap: 10px; margin: 0; }
+.sheet .ov-sheethead h3 { padding-right: 0; }
+.scrim .sheet:has(.ov-sheethead) .close { display: none; }
+.ov-lab { padding: 12px 0 4px !important; font-size: calc(15px * var(--ts)); color: var(--sub); }
+.ov-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--line); }
+.ov-item.tall { font-size: calc(17px * var(--ts)); }
+.ov-item small { display: block; font-size: calc(13px * var(--ts)); color: var(--sub); }
+.ov-item b { font: 400 calc(17px * var(--ts)) var(--fig); white-space: nowrap; }
+.ov-catsheet .ov-link { border-bottom: 0; }
+.ov-picker .ov-link { font-size: calc(17px * var(--ts)); }
+.ov-picker .ov-link .a { font-size: inherit; }
+.ov-yearrow { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; }
+.ov-yearrow b { font: 400 calc(24px * var(--ts)) var(--fig); }
+.ov-round { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; background: var(--fill); cursor: pointer; }
+.ov-round:disabled { opacity: 0.35; cursor: default; }
+.ov-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding-bottom: 8px; }
+.ov-grid button { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 12px; background: var(--fill); font-size: calc(16px * var(--ts)); cursor: pointer; }
+.ov-grid button:disabled { opacity: 0.35; cursor: default; }
+.ov-grid button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.ov-round:focus-visible, .ov-grid button:focus-visible { outline: var(--ring); outline-offset: 2px; }
+
+/* Computers: two columns (desk-overview, desk-money, desk-months, desk-year). */
+@media (min-width: 1200px) {
+  .win main[data-tab="Overview"] { --col: 1184px; }
+  main[data-tab="Overview"] .bar:not(:has(.backbtn)) { display: none; }
+  .ov-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px; align-items: start; }
+  .ov-hero .v, .ov-hero.long .v { font-size: calc(72px * var(--hero-scale)); }
+  .ov-two .ov-cbar { height: 44px; margin: 28px 0 12px; }
+  .ov-two .ov-cats li { border-bottom: 1px solid var(--line); }
+  .ov-two .ov-cats li > * { min-height: 39px; }
+  .ov-two .ov-cal { margin-top: 0; gap: 6px; }
+  .ov-two .ov-cal > button, .ov-two .ov-cal > span[class] { height: 64px; font-size: calc(15px * var(--ts)); }
+  /* The columns carry their own titles. */
+  main[data-tab="Overview"]:has(.ov-colhead) .bar { display: none; }
+  .ov-colhead { display: flex; align-items: center; justify-content: space-between; min-height: 52px; }
+  .ov-colhead h2 { margin: 0; font: 400 calc(30px * var(--ts)) var(--fig); }
+}
+
+/* Money left, month end and what they open have Back and no gear (drawings money-left, month-end). */
+main[data-tab="Overview"]:has(.ov-ahead) .headgear { display: none; }
+/* Narrow phones: the three columns keep apart, so the table stops growing at its default size. */
+@media (max-width: 360px) {
+  .ov-tr { grid-template-columns: 40px repeat(3, minmax(0, 1fr)); column-gap: 4px; font-size: 15px; }
+  .ov-tr.head { font-size: 13px; }
+}

@@ -2,6 +2,27 @@
 
 What changed in each version, newest first. To get a new version into your own copy, see "Keeping your copy up to date" in the [README](README.md). Updates only replace the app's code. They never change your data repo or your browser's copy.
 
+## V3.0.0 (2026-12-29)
+
+Every screen is redrawn, and five bugs are fixed. The saved data format does not change. Before you update, sync and save a backup file, then update your phone and computers so they show the same screens.
+
+- **Five tabs.** Add, Ledger, Overview, People and Travel. Overview takes the place of Dashboard and Coming up. Settings stays behind the gear.
+- **Add.** Pick Expense, Income, Transfer or Trip from the title at the top. A phone has its own number keys for the amount, and Split or repeat opens in their place.
+- **Ledger.** The Day, Week and Month totals at the top switch the view. Search and filter is one step, and what is still to come in a period folds into one line.
+- **Overview.** What you spent, categories and the calendar, then three lines that open Cards and accounts, Money left after bills, and the bank balance at the month's end.
+- **Cards and accounts.** Each card has its own screen with Pay, Reconcile with bank, and tabs for Statement, Not billed and Installments. Plans are listed here.
+- **People.** Each person's page has Settle up (all or part) and Snapshot together.
+- **Travel.** "Conclude trip" is now "Finish trip", and "Show in Ledger" is now "See it in the Ledger". A statement total field can check the amounts you typed.
+- **Settings.** Four pages: Accounts and cards, People and categories, Sync and backup, and Look and currency. The pill in the corner is gone: sync trouble now shows as a message at the top of every screen.
+
+Fixes:
+
+- Switching an expense to another currency no longer keeps the old currency's exchange rate.
+- On a trip, a rate typed for one expense no longer carries to the next one. The next one starts from the trip's rate.
+- A day's "your share" total now counts a refund of a split purchase from another month at your share, not the full amount.
+- An entry added while a sync was downloading could be overwritten. It is now kept, and you are asked which version to keep or to combine both.
+- A request to GitHub now gives up after 15 seconds, so a weak connection no longer leaves sync waiting with no answer.
+
 ## V2.1.5 (2026-12-11)
 
 A second bug fix for People. Your balances were always right.

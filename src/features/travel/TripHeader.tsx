@@ -1,40 +1,52 @@
-import type { Minor, Trip, TripItem } from "../../data/schema";
-import { dayRail } from "../../data/tripMath";
+import { formatMinor } from "../../data/money";
+import type { Trip, TripItem } from "../../data/schema";
+import { budgetLeft, dayRail, daysLeft, perDay, tripPhase } from "../../data/tripMath";
 
-/**
- * One small cell per day of the trip, shaded like the Dashboard calendar: how much was spent that day,
- * today ringed, days not reached yet as outlines. It is a picture of the same facts the text line gives
- * ("Day 3 of 7"), so it is hidden from screen readers.
- */
-export function DayRail({ trip, items, base, today }: { trip: Trip; items: TripItem[]; base: string; today: string }) {
-  const cells = dayRail(trip, items, base, today);
-  // One row up to 14 days; a longer trip wraps on the calendar's seven columns.
-  const cols = cells.length <= 14 ? cells.length : 7;
+/** The big figure: what has been spent, with the centavos small. */
+function Spent({ amount, base }: { amount: number; base: string }) {
+  const text = formatMinor(amount, base);
+  const at = text.lastIndexOf(".");
   return (
-    <div className="lattice dayrail" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, maxWidth: `${cols * 44}px` }}>
-      {cells.map((c) => {
-        const cls = c.state === "later" ? (c.level ? "cell plan" : "cell later") : c.level ? `cell l${c.level}` : "cell quiet";
-        return <span key={c.date} className={c.state === "today" ? `${cls} now` : cls}>{Number(c.date.slice(8))}</span>;
-      })}
-    </div>
+    <p className="triphero">
+      <span className="v">{at < 0 ? text : text.slice(0, at)}{at >= 0 && <small>{text.slice(at)}</small>}</span>
+      <em>spent</em>
+    </p>
   );
 }
 
 /**
- * The budget as a bar built like the credit-used bar. Its ticks are the trip's days, so one glance
- * compares money used with time used. Over budget it is full and amber, never red.
+ * The top of a trip: spent first, then the budget bar and what is left, then what can be spent a day.
+ * Over budget the bar is full and amber, never red. The day cells are a picture of "Day 3 of 5", shaded
+ * like the calendar by what each day cost.
  */
-export function BudgetMeter({ budget, mine, days, label }: { budget: Minor; mine: Minor; days: number; label: string }) {
-  const used = budget > 0 ? Math.max(0, mine) / budget : mine > 0 ? 1 : 0;
-  const pct = Math.min(1, used);
-  const ticks = days > 1 && days <= 31 ? Array.from({ length: days - 1 }, (_, i) => ((i + 1) * 100) / days) : [];
+export function TripTop({ trip, items, base, mine, today, showDays, showSay }: { trip: Trip; items: TripItem[]; base: string; mine: number; today: string; showDays: boolean; showSay: boolean }) {
+  const fmt = (n: number) => formatMinor(n, base);
+  const left = budgetLeft(trip, { mine });
+  const open = trip.status === "open";
+  const day = open ? perDay(trip, { mine }, today) : undefined;
+  // The first part of the line is the one that matters, so it is the bold one.
+  const [strong, rest] = left === undefined ? ["", ""]
+    : left < 0 ? [`${fmt(-left)} over`, ` your ${fmt(trip.budget!)} budget`]
+    : open ? [`${fmt(left)} left`, ` of ${fmt(trip.budget!)}`]
+    : [`${fmt(left)} under`, ` your ${fmt(trip.budget!)} budget`];
+  const used = trip.budget !== undefined ? (trip.budget > 0 ? Math.max(0, mine) / trip.budget : mine > 0 ? 1 : 0) : 0;
+  const cells = open ? dayRail(trip, items, base, today) : [];
   return (
-    <div className={used > 1 ? "usedbar tripmeter high" : "usedbar tripmeter"} role="meter" aria-label="Budget used" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct * 100)} aria-valuetext={label}>
-      <i style={{ width: `${pct > 0 ? Math.max(2, pct * 100) : 0}%` }} />
-      {ticks.length > 0 && (
-        <svg className="ticks" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          {ticks.map((x) => <line key={x} x1={x} y1={0} x2={x} y2={10} />)}
-        </svg>
+    <div className="triptop">
+      <Spent amount={mine} base={base} />
+      {left !== undefined && (
+        <>
+          <div className={used > 1 ? "tripbar over" : "tripbar"} role="meter" aria-label="Budget used" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(1, used) * 100)} aria-valuetext={strong + rest}>
+            <i style={{ width: `${Math.min(1, used) * 100}%` }} />
+          </div>
+          <p className="tripsay" aria-live="polite"><b>{strong}</b>{rest}</p>
+        </>
+      )}
+      {showSay && day !== undefined && left! >= 0 && daysLeft(trip, today) > 0 && tripPhase(trip, today).kind !== "after" && <p className="tripsay">You can still spend {fmt(day)} a day.</p>}
+      {showDays && (
+        <div className="tripdays" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${Math.min(cells.length, 7)}, minmax(0, 1fr))` }}>
+          {cells.map((c) => <span key={c.date} className={c.state === "today" ? "now" : c.level ? `l${c.level}` : undefined}>{Number(c.date.slice(8))}</span>)}
+        </div>
       )}
     </div>
   );

@@ -86,6 +86,35 @@ export class LedgerStore {
     await tx.done;
   }
 
+  /**
+   * A pull's replacement, unless something here was changed and not yet synced. The look for unsent
+   * changes and the replacement are one transaction, so an entry saved during a download is never
+   * wiped. `keepDirty` paths are marked unsent in the same step. False means nothing was touched.
+   */
+  async replaceAllIfClean(docs: Record<string, Doc>, keepDirty: string[] = []): Promise<boolean> {
+    const tx = this.db.transaction(["files", "dirty"], "readwrite");
+    const clean = (await tx.objectStore("dirty").count()) === 0;
+    if (clean) {
+      await tx.objectStore("files").clear();
+      for (const [p, d] of Object.entries(docs)) await tx.objectStore("files").put(d, p);
+      for (const p of keepDirty) await tx.objectStore("dirty").put(true, p);
+    }
+    await tx.done;
+    return clean;
+  }
+
+  /** Drop every unsent mark, only if the files are still exactly `docs` (as read by allDocs). */
+  async clearDirtyIfSame(docs: Record<string, Doc>): Promise<boolean> {
+    const tx = this.db.transaction(["files", "dirty"], "readwrite");
+    const files = tx.objectStore("files");
+    const keys = (await files.getAllKeys()) as string[];
+    let same = keys.length === Object.keys(docs).length;
+    for (const k of keys) if (same) same = JSON.stringify(await files.get(k)) === JSON.stringify(docs[k]);
+    if (same) await tx.objectStore("dirty").clear();
+    await tx.done;
+    return same;
+  }
+
   async markDirty(paths: string[]): Promise<void> {
     const tx = this.db.transaction("dirty", "readwrite");
     for (const p of paths) await tx.store.put(true, p);

@@ -3,6 +3,7 @@ import { CloseIcon } from "./icons";
 import { useLedger } from "./Ledger";
 import { useSync } from "./Sync";
 import { loadKeepUndo } from "./undoPref";
+import { FOOT, toastBottom } from "./toastLift";
 
 /** One toast: what just happened, an optional second line, and the way back. */
 export interface ToastSpec {
@@ -63,6 +64,38 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => { if (status.state === "conflict" || status.state === "error") clear(); }, [status.state, clear]);
 
+  // The bar stays clear of the current screen's foot buttons, followed as the screen changes or scrolls.
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!t) return;
+    let frame = 0;
+    const place = () => {
+      frame = 0;
+      const el = box.current;
+      if (!el) return;
+      el.style.bottom = "";
+      const own = parseFloat(getComputedStyle(el).bottom);
+      // The Add screen places it itself (it takes Save's place, or moves to the top).
+      if (document.querySelector(".addpad") || !Number.isFinite(own)) return;
+      const feet = [...document.querySelectorAll(FOOT)].map((f) => f.getBoundingClientRect()).filter((r) => r.height > 0);
+      const { left, right } = el.getBoundingClientRect();
+      const bottom = toastBottom({ height: el.offsetHeight, left, right, own }, feet, window.innerHeight);
+      if (bottom !== own) el.style.bottom = `${bottom}px`;
+    };
+    const later = () => { if (!frame) frame = requestAnimationFrame(place); };
+    const seen = new MutationObserver(later);
+    seen.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener("scroll", later, true);
+    window.addEventListener("resize", later);
+    place();
+    return () => {
+      seen.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", later, true);
+      window.removeEventListener("resize", later);
+    };
+  }, [t]);
+
   async function undo() {
     if (!t?.undo) return;
     const run = t.undo;
@@ -82,7 +115,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div className="toastzone" role="status" aria-live="polite">
         {t && (
-          <div key={t.n} className={paused ? "toast paused" : "toast"} {...hold}>
+          <div ref={box} key={t.n} className={paused ? "toast paused" : "toast"} {...hold}>
             <div className="toast-text">
               <b>{t.message}</b>
               {t.sub && <span className="toast-sub">{t.sub}</span>}

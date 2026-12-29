@@ -28,12 +28,15 @@ export function OccurrenceForm({ occ, rule, onDone }: { occ: Occurrence; rule: R
   const [category, setCategory] = useState(occ.category ?? "");
   const [accountId, setAccountId] = useState(occ.accountId ?? "");
   const [categories, setCategories] = useState(DEFAULT_SETTINGS.categories);
+  const [base, setBase] = useState(DEFAULT_SETTINGS.baseCurrency);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
     (async () => {
-      setCategories((await getSettings(store)).categories);
+      const settings = await getSettings(store);
+      setCategories(settings.categories);
+      setBase(settings.baseCurrency);
       setAccounts(await list(store, "accounts"));
     })();
   }, [store]);
@@ -70,14 +73,12 @@ export function OccurrenceForm({ occ, rule, onDone }: { occ: Occurrence; rule: R
   }
 
   return (
-    <form className="form" onSubmit={(e) => { e.preventDefault(); void save(); }}>
-      <p className="mute">{labelDay(occ.date)}{installment && ` · ${occ.index} of ${occ.count}`} · {occ.currency}</p>
-      {!installment && (
-        <div className="field"><b>Apply to</b>
-          <Segmented label="Change" value={scope} options={SCOPES} labels={{ this: "This payment", later: "This and later" }} onChange={setScope} /></div>
+    <form className="v3form" onSubmit={(e) => { e.preventDefault(); void save(); }}>
+      {installment ? <p className="v3note">{labelDay(occ.date).replace(" ", ", ")}, {occ.index} of {occ.count}</p> : (
+        <div className="v3seg"><Segmented label="Change" value={scope} options={SCOPES} labels={{ this: "Just this one", later: "This and later" }} onChange={setScope} /></div>
       )}
-      <label className="field"><b>Amount</b><MoneyInput value={amount} onChange={setAmount} currency={occ.currency} /></label>
-      <label className="field"><b>Note</b><input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional" /></label>
+      <label className="field"><b>Amount{occ.currency !== base && ` (${occ.currency})`}</b><MoneyInput aria-label="Amount" value={amount} onChange={setAmount} currency={occ.currency} /></label>
+      <label className="field"><b>Name</b><input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional" /></label>
       {scope === "later" && (
         <>
           <label className="field"><b>Category</b>
@@ -98,17 +99,14 @@ export function OccurrenceForm({ occ, rule, onDone }: { occ: Occurrence; rule: R
           </select></label>
       )}
       {installment && accountId !== (rule.accountId ?? "") && rule.start <= today() && (
-        <p className="mute small">Payments already made move to this account too.</p>
+        <p className="v3note">Payments already made move to this account too.</p>
       )}
-      <p className="mute small">
-        {scope === "later" ? "Earlier payments keep what they were." : installment ? "Amount and note change for this payment only." : "Only this payment changes."}
+      <p className="v3note">
+        {scope === "later" ? "Earlier payments stay as they were." : installment ? "Amount and note change for this payment only." : "Only this payment changes."}
         {occ.split && " The split stays as set."}
       </p>
       {error && <p className="err" role="alert">{error}</p>}
-      <div className="actions">
-        <button type="button" className="btn ghost" onClick={onDone}>Cancel</button>
-        <button type="submit" className="btn">Save</button>
-      </div>
+      <button type="submit" className="btn wide">Save</button>
     </form>
   );
 }

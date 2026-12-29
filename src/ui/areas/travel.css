@@ -1,0 +1,141 @@
+/* Travel: styles for this area only. Shared styles are in ../tokens.css; the rows are those of Settings. */
+
+/* Only the list has the gear; inside a trip the header says where the trip stands. */
+main[data-tab="Travel"] > .bar:has(.backbtn) .headgear { display: none; }
+.tripwhen { text-align: right; color: var(--sub); font-size: calc(15px * var(--ts)); line-height: 1.3; }
+/* A long trip name keeps the width: the day count moves under it rather than squeezing it. */
+@media (max-width: 700px) {
+  main[data-tab="Travel"] > .bar:has(.tripwhen) { flex-wrap: wrap; row-gap: 0; }
+  main[data-tab="Travel"] > .bar:has(.tripwhen) h1 { flex: 1 1 0; min-width: 5.5em; }
+}
+
+.travelcol { display: flex; flex-direction: column; flex: 1 0 auto; min-width: 0; width: 100%; }
+
+/* Phones: the page's main button sits at the foot, just above the tabs. */
+@media (max-width: 700px) {
+  .win > main[data-tab="Travel"] { display: flex; flex-direction: column; }
+  main[data-tab="Travel"] > * { flex-shrink: 0; }
+  .win > main[data-tab="Travel"] > .body { display: flex; flex-direction: column; flex: 1 0 auto; }
+  .win > main[data-tab="Travel"] > .body > .travelcol { flex: 1 0 auto; }
+  .trippage > fieldset { display: contents; }
+  .win > main[data-tab="Travel"] > .body.lg-edit > fieldset { width: 100%; }
+  .trippage > fieldset:disabled > * { opacity: 0.55; }
+  .trippage .tripfinish { margin-top: auto; }
+}
+
+/* ---- the list ---- */
+.triplist, .tripempty { display: flex; flex-direction: column; flex: 1 0 auto; }
+.tripempty { align-items: stretch; justify-content: center; gap: 4px; }
+.tripempty p { margin: 0 0 8px; }
+.tripempty .fig { font: 400 calc(28px * var(--ts)) var(--fig); }
+.triplist > p { margin: 0; padding: 8px 0; }
+.triplist-foot { margin-top: auto; padding-top: 16px; }
+.triprow { min-height: 72px; flex: none; }
+.tripname { display: block; font: 400 calc(24px * var(--ts)) var(--fig); }
+.triprow .a { text-align: right; }
+.triprow .a .icon { display: inline-block; vertical-align: -2px; margin-right: 4px; }
+.triprow .a small { font-family: var(--font); }
+
+/* ---- the top of a trip ---- */
+.triptop { flex: none; }
+.triphero { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; margin: 8px 0 0; }
+.triphero .v { font: 300 calc(52px * var(--hero-scale))/1.15 var(--fig); letter-spacing: -0.01em; white-space: nowrap; }
+.triphero small { font-size: 0.54em; }
+.triphero em { font: normal 400 calc(28px * var(--ts))/1 var(--fig); }
+.tripbar { height: 12px; border-radius: 6px; background: var(--bar-empty); overflow: hidden; margin: 8px 0; }
+.tripbar i { display: block; height: 100%; background: var(--ink); }
+.tripbar.over i { background: var(--warn); }
+.tripsay { margin: 0; font-size: calc(17px * var(--ts)); }
+.tripsay b { font-weight: 600; }
+.tripdays { display: grid; gap: 6px; padding: 14px 0 12px; }
+.tripdays span { display: grid; place-items: center; min-height: 44px; border-radius: 8px; background: var(--fill); font-size: calc(15px * var(--ts)); }
+.tripdays .l1 { background: var(--day-1); }
+.tripdays .l2 { background: var(--day-2); }
+.tripdays .l3 { background: var(--day-3); color: var(--day-3-ink); }
+.tripdays .l4, .tripdays .now { background: var(--day-4); color: var(--surface); font-weight: 600; }
+
+/* ---- expenses ---- */
+.trippage > .seg, .travelseg > .seg { display: flex; flex: none; width: 100%; margin-top: 4px; }
+.trippage > .seg button, .travelseg > .seg button { flex: 1 1 0; min-width: 0; padding: 0 4px; }
+.tripday { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 14px 0 4px; border-bottom: 1.5px solid var(--ink); }
+.tripday b { font-size: calc(15px * var(--ts)); }
+.tripday span { font: 400 calc(18px * var(--ts)) var(--fig); }
+.tripday small { font: 400 calc(13px * var(--ts)) var(--font); color: var(--sub); margin-right: 8px; }
+.travelcol .setrow, .travelpane .setrow, .travelside .setrow { flex: none; }
+.setrow .a { text-align: right; }
+.setrow .a small { font-family: var(--font); }
+.setrow .a small .icon { display: inline-block; width: 13px; height: 13px; vertical-align: -2px; margin-right: 3px; }
+.setrow .a.in, .setf .a.in, .setf .a .in { color: var(--good-ink); }
+.tripnone { padding: 24px 0; text-align: center; }
+/* "Add expense" stays at the foot while the list scrolls. */
+.addbar { position: sticky; bottom: 0; margin-top: auto; padding-top: 8px; background: var(--surface); }
+.addbar .sbtn.big { margin: 0 0 8px; }
+@media (max-width: 700px) { .savebar.addbar { bottom: var(--tabs-total); } }
+
+/* ---- statements ---- */
+.stmtcard { display: block; scroll-margin-top: 72px; }
+.tripintro { margin: 0; font-size: calc(15px * var(--ts)); }
+.setf .err { color: var(--err); }
+
+/* ---- summary and record ---- */
+.setf .a { font: 400 calc(17px * var(--ts)) var(--fig); text-align: right; white-space: nowrap; }
+.setf .a small { font-family: var(--font); }
+.tripleg { display: flex; align-items: center; gap: 10px; min-height: 40px; border-bottom: 1px solid var(--line); }
+.tripleg span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tripleg b { font: 400 calc(17px * var(--ts)) var(--fig); }
+.tripfoot { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 24px; }
+.tripfoot > .btn, .tripfoot > .sbtn { flex: 1 1 0; min-width: 0; }
+.tripfoot .btn.danger:not(.armed) { color: var(--err); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--err) 40%, transparent); }
+.tripfinish { padding-top: 24px; text-align: center; }
+.tripfinish p { margin: 0 0 8px; font-size: calc(13px * var(--ts)); color: var(--sub); }
+.tripfinish .btn.armed { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.triplink { color: var(--accent-ink); }
+.stmtresult { margin: 4px 0 0; font-size: calc(13px * var(--ts)); }
+.sbtn.off { background: var(--fill); color: var(--mute); box-shadow: none; }
+
+/* ---- plan and edit ---- */
+.tripform { display: flex; flex-direction: column; flex: 1 0 auto; }
+.tripform .setf { flex: none; flex-wrap: wrap; }
+.tripform .ratecur { max-width: 90px; }
+.plainline { border-bottom: 0; }
+.tripsave { margin-top: auto; padding-top: 16px; }
+.travelcol > form, .formlock > .tripform { flex: 1 0 auto; }
+/* A fieldset does not pass its height on, so it steps out of the layout; its lock still holds. */
+.travelcol > .formlock { display: contents; }
+.travelcol > .formlock:disabled > * { opacity: 0.55; }
+
+/* ---- a trip's expense on the Add screen ---- */
+.tripadd { min-height: 0; }
+
+/* ---- computer: the list or the trip's figures on the left, what is open on the right ---- */
+@media (min-width: 1200px) {
+  .win .body > .travelwide { max-width: 100%; }
+  .travelwide { display: flex; align-items: flex-start; gap: 64px; width: 100%; margin: 0 auto; }
+  .travelside { display: flex; flex-direction: column; flex: 0 0 440px; min-width: 0; position: sticky; top: 24px; }
+  .travelpane { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  main[data-tab="Travel"] > .bar:has(~ .body .travelwide) { display: none; }
+  .win > main[data-tab="Travel"] > .body { padding-top: 24px; }
+  .traveltitle { display: flex; align-items: center; gap: 8px; min-height: 52px; margin: 0 0 8px; font: 400 calc(30px * var(--ts))/1.1 var(--fig); }
+  .traveltitle.formtitle { max-width: 640px; }
+  .traveltitle .sheetlink { font: 600 var(--fs-lg) var(--font); }
+  .traveltitle h1 { flex: 1; min-width: 0; margin: 0; font: inherit; overflow-wrap: anywhere; }
+  .traveltitle .tripwhen { font-family: var(--font); }
+  .travelside .triphero .v { font-size: calc(72px * var(--hero-scale)); }
+  .tripempty .sbtn.big, .triplist-foot .sbtn.big { max-width: 440px; }
+  .travelseg { width: 440px; max-width: 100%; padding-top: 8px; }
+  .travelpane .tripform, .travelpane > .tripfoot { max-width: 640px; }
+}
+
+/* "When" on the edit sheet is the date control of Add, beside the account. */
+.field.pair > div { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-1); }
+.field.pair > div > b { font: var(--cap); letter-spacing: var(--cap-track); text-transform: uppercase; color: var(--mute); }
+.field.pair > div > b .tag { text-transform: none; letter-spacing: 0; }
+
+.tripfinish .btn { width: 100%; min-height: 52px; border-radius: 14px; }
+.tripfoot .btn, .tripfoot .sbtn { min-height: 44px; border-radius: 12px; }
+.tripdock { max-width: 560px; padding-top: 8px; }
+.tripdock .sheet.docked > .close, .tripdock .sheet.docked > .dockfoot { display: none; }
+/* Narrowest phones: the three tabs take their own widths and keep a space between the words. */
+@media (max-width: 340px) {
+  .trippage > .seg button, .travelseg > .seg button { flex: 1 1 auto; font-size: min(var(--fs-base), max(15px, 4.6vw)); }
+}

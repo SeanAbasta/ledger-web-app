@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { listAll, nameOf } from "../../data/collections";
 import { today } from "../../data/dates";
 import { addEntry, deleteEntry, restoreEntry, updateEntry } from "../../data/months";
-import { formatMinor, parseMinor } from "../../data/money";
+import { formatMinor, minorDigits, parseMinor } from "../../data/money";
 import { isCard, type Account, type Entry } from "../../data/schema";
 import { newTransfer, transferSources, transferTargets } from "../../data/transfers";
 import type { SavedNote } from "../add/AddForm";
@@ -12,6 +12,11 @@ import { ConfirmButton } from "../../ui/ConfirmButton";
 import { confirmLabel } from "../../ui/confirm";
 import { useLedger } from "../../ui/Ledger";
 import { UNDO_FAILED, useToast } from "../../ui/Toast";
+import { useNumberPad } from "../../ui/amountEntry";
+import { NumberPad } from "../../ui/NumberPad";
+import { dayWord } from "../add/AddExpense";
+import { AmountArea, PickDate, PickSelect, SaveButton, useTyping } from "../add/parts";
+import { touchScreen } from "../add/useExpenseForm";
 import type { TransferDraft } from "../add/draft";
 import { isBlank } from "../add/unsaved";
 
@@ -32,10 +37,13 @@ export function TransferForm({ entry, accounts: given, onDone, onOpenSettings, d
   const [loaded, setLoaded] = useState<(Account & { deleted?: true })[]>();
   const [from, setFrom] = useState(entry?.accountId ?? d?.from ?? "");
   const [to, setTo] = useState(entry?.toAccountId ?? d?.to ?? "");
-  const [amount, setAmount] = useState(entry ? plain(entry.amount, entry.currency) : d?.amount ?? "");
+  const [amount, setAmount] = useState(entry ? plain(entry.amount, entry.currency).replace(/\.00$/, "") : d?.amount ?? "");
   const [date, setDate] = useState(entry?.date ?? d?.date ?? today());
   const [note, setNote] = useState(entry?.note ?? d?.note ?? "");
   const [error, setError] = useState("");
+  const pad = useNumberPad();
+  const { typing, focusProps } = useTyping();
+  const [noteOpen, setNoteOpen] = useState(false);
   // What is typed, for the Add tab to keep while another room is open.
   const reported = useRef("");
   useEffect(() => {
@@ -121,30 +129,57 @@ export function TransferForm({ entry, accounts: given, onDone, onOpenSettings, d
 
   const toCards = toList.filter(isCard);
   const toBanks = toList.filter((a) => !isCard(a));
-  return (
-    <form className="form" onSubmit={(e) => { e.preventDefault(); void save(); }}>
-      {creating ? (
-        <div className="amt">
-          <MoneyInput aria-label="Amount" placeholder="0.00" value={amount} onChange={setAmount} currency={currency} autoFocus={!entry} />
-          <span className="cur mute">{currency}</span>
+  const toOptions = (
+    <>
+      {keep(to, toList)}
+      {toCards.length > 0 && toBanks.length > 0
+        ? <><optgroup label="Credit cards">{opts(toCards)}</optgroup><optgroup label="Bank accounts">{opts(toBanks)}</optgroup></>
+        : opts(toList)}
+    </>
+  );
+
+  // The Add tab's screen. The form below it edits one that is already saved.
+  if (creating) {
+    const minor = parseMinor(amount, currency);
+    const name = (id: string) => (id ? nameOf(id, accounts, "Removed account") : "Pick an account");
+    return (
+      <form className={`addpad transfer${amount ? "" : " blank"}${typing && pad && touchScreen() ? " typing" : ""}`} {...focusProps} onSubmit={(e) => { e.preventDefault(); void save(); }}>
+        <AmountArea pad={pad} value={amount} onChange={setAmount} currency={currency || "PHP"} cursor={!typing} />
+        <div className="ap-row from"><span>From</span>
+          <PickSelect label="From" value={from} onChange={pickFrom} shown={name(from)}>{keep(from, fromList)}{opts(fromList)}</PickSelect></div>
+        <div className="ap-row"><span>To</span>
+          <PickSelect label="To" value={to} onChange={setTo} shown={name(to)}>{toOptions}</PickSelect></div>
+        {(noteOpen || note) && (
+          <input className={`ap-name${note ? " typed" : ""}`} aria-label="Note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional" autoFocus={noteOpen} onFocus={() => setNoteOpen(true)} enterKeyHint="done" autoComplete="off"
+            onKeyDown={(e) => { if (e.key === "Enter" && touchScreen()) { e.preventDefault(); e.currentTarget.blur(); } }} />
+        )}
+        <div className="ap-second">
+          <PickDate label="Date" value={date} onChange={setDate} shown={dayWord(date)} />
+          {!noteOpen && !note && <button type="button" className="ap-link end" onClick={() => setNoteOpen(true)}>Add a note</button>}
         </div>
-      ) : (
-        <label className="field"><b>Amount</b><MoneyInput aria-label="Amount" value={amount} onChange={setAmount} currency={currency} /></label>
-      )}
-      <label className="field"><b>From</b>
-        <select value={from} onChange={(e) => pickFrom(e.target.value)}>{keep(from, fromList)}{opts(fromList)}</select></label>
-      <label className="field"><b>To</b>
-        <select value={to} onChange={(e) => setTo(e.target.value)}>
-          {keep(to, toList)}
-          {toCards.length > 0 && toBanks.length > 0
-            ? <><optgroup label="Credit cards">{opts(toCards)}</optgroup><optgroup label="Bank accounts">{opts(toBanks)}</optgroup></>
-            : opts(toList)}
-        </select></label>
-      <label className="field"><b>Date</b><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
-      <label className="field"><b>Note</b><input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional" /></label>
-      <p className="mute small">Moves money between your accounts. Not counted as spending.</p>
-      {error && <p className="err" role="alert">{error}</p>}
-      <div className="actions">
+        {pad && <NumberPad value={amount} onChange={setAmount} decimals={minorDigits(currency || "PHP")} onEnter={() => void save()} />}
+        <SaveButton ready={!!minor} error={error} />
+      </form>
+    );
+  }
+
+  const name = (id: string) => nameOf(id, accounts, "Removed account");
+  return (
+    <form className="lg-form" onSubmit={(e) => { e.preventDefault(); void save(); }}>
+      <div className="lg-amount">
+        <MoneyInput className={amount.length > 9 ? "ap-input long" : "ap-input"} aria-label="Amount" value={amount} onChange={setAmount} currency={currency} />
+        <span className="ap-cur">{currency}</span>
+      </div>
+      <div className="ap-row"><span>From</span>
+        <PickSelect label="From" value={from} onChange={pickFrom} shown={name(from)}>{keep(from, fromList)}{opts(fromList)}</PickSelect></div>
+      <div className="ap-row"><span>To</span>
+        <PickSelect label="To" value={to} onChange={setTo} shown={name(to)}>{toOptions}</PickSelect></div>
+      <div className="ap-row"><span>Date</span>
+        <PickDate label="Date" value={date} onChange={setDate} /></div>
+      <label className="ap-row"><span>Note</span><input className="lg-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional" /></label>
+      <p className="mute small">Not counted as spending.</p>
+      <div className="lg-bar">
+        {error && <p className="err" role="alert">{error}</p>}
         {entry && <ConfirmButton danger label="Delete" ask={confirmLabel("delete", entry)} onConfirm={() => void remove()} />}
         <button type="submit" className="btn">Save</button>
       </div>

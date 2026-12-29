@@ -13,6 +13,8 @@ interface Ctx {
   config: SyncConfig | null;
   /** True while editing must wait: offline (until overridden). */
   readOnly: boolean;
+  /** "Edit anyway" was chosen; it holds through further tries. */
+  editing: boolean;
   editOffline: () => void;
   connect: (c: SyncConfig) => boolean;
   disconnect: () => void;
@@ -43,17 +45,19 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     return e;
   }, [store, refresh]);
   const [status, setStatus] = useState<SyncStatus>(engine.status);
-  const started = useRef<string | undefined>(undefined);
+  const started = useRef<{ engine: SyncEngine; key: string } | undefined>(undefined);
 
-  useEffect(() => engine.subscribe((s) => { setStatus(s); if (s.state !== "offline") setOverride(false); }), [engine]);
+  useEffect(() => engine.subscribe((s) => { setStatus(s); if (s.trouble !== "offline") setOverride(false); }), [engine]);
   useEffect(() => onWrite(() => engine.changed()), [engine, onWrite]);
 
   // Start (or restart) whenever the connection changes: check the remote before anything is edited.
   useEffect(() => {
     const key = config ? `${config.owner}/${config.repo}/${config.token}` : "";
-    if (started.current === key) return;
-    started.current = key;
+    // A new engine (the store was opened again) has to be started too, or it waits under the cover.
+    if (started.current?.key === key && started.current.engine === engine) return;
+    started.current = { engine, key };
     if (!config) return engine.setContext(null);
+    engine.markChecking();
     void makeCtx(store, config).then((ctx) => { engine.setContext(ctx); void engine.open(); });
   }, [config, engine, store]);
 
@@ -65,7 +69,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         e.returnValue = "";
       }
     };
-    const online = () => { if (engine.status.state === "offline") void engine.open(); };
+    const online = () => { if (engine.status.trouble === "offline") void engine.open(); };
     window.addEventListener("beforeunload", warn);
     window.addEventListener("online", online);
     return () => {
@@ -86,7 +90,8 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
   const value: Ctx = {
     engine, status, config,
-    readOnly: status.state === "offline" && !override,
+    readOnly: status.trouble === "offline" && !override,
+    editing: status.trouble === "offline" && override,
     editOffline: () => setOverride(true),
     connect, disconnect,
   };

@@ -16,7 +16,7 @@
     var dark = p === "dark" || (p === "auto" && !!mq && mq.matches);
     document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute("content", dark ? "#14171e" : "#f9fafb"); // the paper of each theme
+    if (m) m.setAttribute("content", dark ? "#0d0f14" : "#f9fafb"); // the paper of each theme
   }
   apply();
   // Text size (Settings, General), also before first paint. Mirrors src/ui/textSize.ts.

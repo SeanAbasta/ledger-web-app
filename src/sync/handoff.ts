@@ -101,7 +101,26 @@ async function setBase(store: LedgerStore, r: Pick<Remote, "head" | "manifest">,
 
 // ---- operations ----------------------------------------------------------------------------
 
-export type CheckResult = "up-to-date" | "pulled" | "needs-push" | "conflict";
+export type CheckResult = "up-to-date" | "pulled" | "needs-push" | "conflict" | "same";
+
+/**
+ * Both sides hold the same data (an upload that timed out but arrived): take the remote commit as synced,
+ * with no question to ask. False leaves everything as it was.
+ */
+async function adoptIfSame(store: LedgerStore, remote: Remote, now: Date): Promise<boolean> {
+  if (!remote.manifest || (remote.blobs.has(RESCUE) && !(RESCUE in remote.manifest.checksums))) return false;
+  const docs = await store.allDocs();
+  const texts = Object.fromEntries(Object.entries(docs).filter(([p]) => isDataPath(p)).map(([p, d]) => [p, serialize(d)]));
+  if (!sameSums(remote.manifest.checksums, await checksums(texts))) return false;
+  if (!(await store.clearDirtyIfSame(docs))) return false; // changed while we compared
+  await setBase(store, remote, now);
+  return true;
+}
+
+/** The same question after a push was turned away. */
+export async function sameAsRemote(store: LedgerStore, c: Ctx): Promise<boolean> {
+  return adoptIfSame(store, await fetchRemote(c.api), nowOf(c));
+}
 
 /** On open: decide whether to pull, push, or ask. Downloads and verifies before touching local data. */
 export async function check(store: LedgerStore, c: Ctx): Promise<CheckResult> {
@@ -119,15 +138,16 @@ export async function check(store: LedgerStore, c: Ctx): Promise<CheckResult> {
     await store.setMeta("baseCommit", head);
     return "up-to-date";
   }
-  if (dirty.length || (base === undefined && localPaths.length)) return "conflict";
+  if (dirty.length || (base === undefined && localPaths.length)) return (await adoptIfSame(store, remote, nowOf(c))) ? "same" : "conflict";
 
   const texts = await localTexts(store);
   const docs = await store.allDocs();
   const next = await downloadAll(c.api, remote, await checksums(texts), docs);
   const orphans = rescued(remote, next);
   for (const p of orphans) if (docs[p]) next[p] = mergeDocs(p, docs[p], next[p]); // keep trips made on this device
-  await store.replaceAll(next);
-  await store.markDirty(orphans);
+  // Entries can be saved while the download runs: look for unsent changes again, in the same step as
+  // the replacement, and ask ("Two versions") if there are any.
+  if (!(await store.replaceAllIfClean(next, orphans))) return "conflict";
   await setBase(store, remote, nowOf(c));
   return "pulled";
 }

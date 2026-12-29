@@ -39,6 +39,6 @@ describe("theme", () => {
 describe("themeColor", () => {
   it("is the paper of each theme", () => {
     expect(themeColor(false)).toBe("#f9fafb");
-    expect(themeColor(true)).toBe("#14171e");
+    expect(themeColor(true)).toBe("#0d0f14");
   });
 });

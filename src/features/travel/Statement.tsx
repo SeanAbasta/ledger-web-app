@@ -1,52 +1,36 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { labelShort } from "../../data/dates";
 import { formatMinor, parseMinor } from "../../data/money";
 import { NO_ACCOUNT } from "../../data/summary";
 import type { Trip, TripItem } from "../../data/schema";
-import { againstEstimate, baseOf, isFinal, needsFigure, statementOrder } from "../../data/tripMath";
+import { baseOf, isFinal, needsFigure, statementOrder } from "../../data/tripMath";
 import { updateTripItem } from "../../data/tripOps";
-import { CheckIcon, PrevIcon } from "../../ui/icons";
 import { useLedger } from "../../ui/Ledger";
 import { MoneyInput } from "../../ui/MoneyInput";
 import { accountLabel, type TravelData } from "./travelData";
 
 /**
- * The statement step, one card at a time. Each foreign expense has one field for the PHP the statement
- * shows (the foreign fee is already inside that figure). Typing it makes the expense final; clearing it
- * makes it an estimate again. Return moves to the next field.
+ * The statement step, every card on one screen. Each foreign expense has one field for the amount the
+ * statement shows (the foreign fee is already inside that figure). Typing it makes the expense final;
+ * clearing it makes it an estimate again. Return moves to the next field.
  */
-export function Statement({ trip, data, items, card, onCard, open, locked }: { trip: Trip; data: TravelData; items: TripItem[]; card?: string; onCard: (id?: string) => void; open: boolean; locked: boolean }) {
-  const base = data.base;
-  if (!items.length) return <p className="mute emptyline">{open ? "Nothing logged on this trip yet." : "This trip had no expenses."}</p>;
-  if (!open) return <p className="mute emptyline">This trip is concluded. Its expenses are in your Ledger.</p>;
-
+export function Statement({ trip, data, items, card, locked }: { trip: Trip; data: TravelData; items: TripItem[]; card?: string; locked: boolean }) {
+  const wanted = useRef<HTMLElement>(null);
+  useEffect(() => { wanted.current?.scrollIntoView({ block: "start" }); }, [card]);
+  if (!items.length) return <p className="mute tripnone">No expenses yet</p>;
   const cards = [...new Set(items.map((i) => i.accountId ?? NO_ACCOUNT))];
-  if (card && cards.includes(card)) return <CardStatement trip={trip} data={data} items={items.filter((i) => (i.accountId ?? NO_ACCOUNT) === card)} card={card} locked={locked} onBack={() => onCard(undefined)} />;
-
   return (
     <>
-      <p className="mute small hint">Type each amount the statement shows. Amounts in {base} need nothing.</p>
-      <div className="card">
-        {cards.map((id) => {
-          const its = items.filter((i) => (i.accountId ?? NO_ACCOUNT) === id);
-          const need = its.filter((i) => needsFigure(i, base));
-          const done = its.filter((i) => isFinal(i, base)).length;
-          const paid = its.reduce((n, i) => n + (baseOf(i, trip, base) ?? 0) * (i.refund ? -1 : 1), 0);
-          return (
-            <button key={id} className="row" onClick={() => onCard(id)}>
-              <span>{accountLabel(data.accounts, id === NO_ACCOUNT ? undefined : id)}<span className="sub mute small">{need.length ? `${done} of ${its.length} final` : `${its.length} in ${base}, nothing to type`}</span>
-                {need.length > 0 && <span className="tripprog" role="meter" aria-label="Final expenses" aria-valuemin={0} aria-valuemax={its.length} aria-valuenow={done} aria-valuetext={`${done} of ${its.length} final`}><i style={{ width: `${(done / its.length) * 100}%` }} /></span>}
-              </span>
-              <span>{formatMinor(paid, base)}</span>
-            </button>
-          );
-        })}
-      </div>
+      {cards.map((id) => (
+        <section key={id} ref={id === card ? wanted : undefined} className="stmtcard">
+          <CardStatement trip={trip} data={data} items={items.filter((i) => (i.accountId ?? NO_ACCOUNT) === id)} card={id} locked={locked} />
+        </section>
+      ))}
     </>
   );
 }
 
-function CardStatement({ trip, data, items, card, locked, onBack }: { trip: Trip; data: TravelData; items: TripItem[]; card: string; locked: boolean; onBack: () => void }) {
+function CardStatement({ trip, data, items, card, locked }: { trip: Trip; data: TravelData; items: TripItem[]; card: string; locked: boolean }) {
   const base = data.base;
   const name = accountLabel(data.accounts, card === NO_ACCOUNT ? undefined : card);
   const list = useRef<HTMLDivElement>(null);
@@ -63,22 +47,25 @@ function CardStatement({ trip, data, items, card, locked, onBack }: { trip: Trip
     const at = inputs.indexOf(from);
     inputs[at + 1]?.focus();
   };
+  const word = base === "PHP" ? "peso" : base;
 
   return (
     <>
-      <div className="toolrow"><span className="nav"><button className="title back" onClick={onBack}><PrevIcon />Statements</button></span></div>
-      <h3 className="cvtitle">{name}</h3>
-      <p className="mute stmtprogress" aria-live="polite">{need.length ? `${done} of ${ordered.length} final` : `Everything on ${name} is already in ${base}.`}</p>
+      <h2 className="seth">{name}<span aria-live="polite">{need.length ? `${done} of ${ordered.length} done` : `All in ${base}`}</span></h2>
+      {need.length > 0 && <p className="mute tripintro">Type the {word} amount your statement shows.</p>}
       <fieldset className="plain" disabled={locked}>
-        <div className="card" ref={list}>
+        <div ref={list}>
           {ordered.map((i) => <StatementRow key={i.id} item={i} trip={trip} base={base} onNext={next} />)}
         </div>
-        <label className="field stack stmttotal"><b>Statement total<span className="mute small sub">Optional. Checks the lines above.</span></b>
-          <MoneyInput value={total} onChange={setTotal} currency={base} placeholder="0.00" />
-        </label>
+        {need.length > 0 && (
+          <label className="setf stmttotal"><span className="m">Statement total<small>Checks the amounts above</small></span>
+            <MoneyInput value={total} onChange={setTotal} currency={base} placeholder="Optional"
+              onBlur={() => { if (typed) setTotal(formatMinor(typed, base).replace(/[^\d.]/g, "")); }} />
+          </label>
+        )}
       </fieldset>
       {diff !== undefined && (
-        <p className="mute stmtcheck" aria-live="polite">
+        <p className="mute stmtresult" aria-live="polite">
           {diff === 0 ? `Matches the lines: ${formatMinor(lines, base)}.` : `The statement is ${formatMinor(Math.abs(diff), base)} ${diff > 0 ? "more" : "less"} than the lines (${formatMinor(lines, base)}).`}
           {diff !== 0 && done < need.length ? " Some lines are still estimates." : ""}
         </p>
@@ -100,6 +87,8 @@ function StatementRow({ item, trip, base, onNext }: { item: TripItem; trip: Trip
     setErr("");
     const minor = val.trim() ? parseMinor(val, base) : undefined;
     if (val.trim() && !minor) return setErr("Enter an amount");
+    // Once left, the field reads as money: 985 becomes 985.00.
+    if (minor) setVal(formatMinor(minor, base).replace(/[^\d.]/g, ""));
     if (minor === (item.final ?? undefined)) return;
     try {
       await updateTripItem(store, item.id, { final: minor ?? undefined });
@@ -107,25 +96,23 @@ function StatementRow({ item, trip, base, onNext }: { item: TripItem; trip: Trip
     } catch (e) { setErr(e instanceof Error ? e.message : "Could not save"); }
   }
 
+  const fmt = (n: number) => formatMinor(n, base);
+  const foreign = formatMinor(item.amount, item.currency);
   return (
-    <Root className={needs ? "stmtrow" : "stmtrow done"}>
-      <span className="main">
-        <span className="l1">{item.note || item.category || "Expense"}{item.refund && <span className="tag">refund</span>}</span>
-        <span className="l2">
-          <span>{labelShort(item.date)}</span><span>{formatMinor(item.amount, item.currency)}</span>
-          {needs && item.final === undefined && est !== undefined && <span className="wet">≈ {formatMinor(est, base)}</span>}
-          {needs && item.final !== undefined && <span className="set"><CheckIcon />final<span className="visually-hidden">, {againstEstimate(item.final, est, (n) => formatMinor(n, base)) || "typed"}</span></span>}
-        </span>
-        {needs && item.final !== undefined && est !== undefined && <span className="mute small stmtdiff">{againstEstimate(item.final, est, (n) => formatMinor(n, base))}</span>}
+    <Root className="setf">
+      <span className="m">
+        {item.note || item.category || "Expense"}{item.refund && " (refund)"}
+        <small>{labelShort(item.date)}, {foreign}{needs && item.final !== undefined && est !== undefined ? `, about ${fmt(est)}` : ""}</small>
+        {err && <small className="err" role="alert">{err}</small>}
       </span>
       {needs ? (
-        <span className="stmtfield">
+        <>
+          {item.final !== undefined && <span className="visually-hidden">final</span>}
           <MoneyInput className="stmt" aria-label={`${item.refund ? "Credit" : "Statement amount"} in ${base} for ${item.note || item.category || "expense"}, ${labelShort(item.date)}`} placeholder={est !== undefined ? formatMinor(est, base).replace(/[^\d.,]/g, "") : base}
             value={val} onChange={setVal} currency={base} enterKeyHint="next" onBlur={() => void commit()}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void commit(); onNext(e.currentTarget); } }} />
-          {err && <span className="err" role="alert">{err}</span>}
-        </span>
-      ) : <span className="mute small">in {base}</span>}
+        </>
+      ) : <span className="mute">in {base}</span>}
     </Root>
   );
 }

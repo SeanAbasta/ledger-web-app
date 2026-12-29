@@ -1,24 +1,23 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { labelDay, labelShort, today } from "../../data/dates";
-import { formatMinor, parseMinor } from "../../data/money";
+import { formatMinor } from "../../data/money";
 import type { Trip, TripItem } from "../../data/schema";
-import { baseOf, budgetLeft, concludedByCard, concludePlan, concludedTotals, concludeSummary, daysLeft, isFinal, owedLines, perDay, phaseText, tripEnd, tripPhase, tripTotals, waitingText } from "../../data/tripMath";
-import { addTripItem, concludeTrip, deleteTrip, deleteTripItem, restoreTrip, restoreTripItems, undoConclude } from "../../data/tripOps";
+import { baseOf, concludedByCard, concludePlan, concludedTotals, concludeSummary, isFinal, tripEnd, tripPhase, tripTotals, waitingText } from "../../data/tripMath";
+import { concludeTrip, deleteTrip, deleteTripItem, restoreTrip, restoreTripItems, undoConclude } from "../../data/tripOps";
 import { categoryTone } from "../../ui/categoryColor";
 import { ConfirmButton } from "../../ui/ConfirmButton";
-import { CheckIcon, PrevIcon } from "../../ui/icons";
+import { CheckIcon, NextIcon, PrevIcon } from "../../ui/icons";
 import { useLedger } from "../../ui/Ledger";
-import { MoneyInput } from "../../ui/MoneyInput";
 import { Segmented } from "../../ui/Segmented";
-import { useSync } from "../../ui/Sync";
 import { Dock, Sheet } from "../../ui/Sheet";
+import { SheetHead } from "../cards/SheetHead";
 import { UNDO_FAILED, useToast } from "../../ui/Toast";
-import { useWide } from "../../ui/useWide";
-import { AddForm } from "../add/AddForm";
+import { newestFirst } from "../../data/rules";
+import { myShare } from "../../data/splits";
+import { TripExpense } from "./TripExpense";
 import { Statement } from "./Statement";
-import { BudgetMeter, DayRail } from "./TripHeader";
+import { TripTop } from "./TripHeader";
 import { accountLabel, type TravelData } from "./travelData";
-import { TripForm } from "./TripForm";
 
 const TABS = ["Expenses", "Statements", "Summary"] as const;
 type Tab = (typeof TABS)[number];
@@ -34,116 +33,126 @@ function saveTab(tripId: string, v: Tab) {
   try { globalThis.localStorage?.setItem(keyOf(tripId), v); } catch { /* storage blocked: the choice lasts until reload */ }
 }
 
-/** One trip: its expenses, the statement step per card, and the summary with Conclude. */
-export function TripView({ trip, data, onBack, onShowInLedger }: { trip: Trip; data: TravelData; onBack: () => void; onShowInLedger: (tripId: string) => void }) {
+/** One trip: spent first, then its expenses, statements and summary. A finished trip is a record. */
+export function TripView({ trip, data, wide, when, locked, editing, onItem, onCloseItem, onItemDone, asks, paneRef, onBack, onAdd, onEdit, onDeleted, onShowInLedger }: {
+  trip: Trip; data: TravelData; wide: boolean; when: ReactNode; locked: boolean;
+  /** The expense being edited: it takes the right side on a computer. */
+  editing?: TripItem; onItem: (id: string) => void; onCloseItem: () => void;
+  /** The edit was saved or deleted; `asks` is "Discard changes?" while a way out is held. */
+  onItemDone: () => void; asks: ReactNode; paneRef: (el: HTMLElement | null) => void;
+  onBack: () => void; onAdd: () => void; onEdit: () => void; onDeleted: () => void; onShowInLedger: () => void;
+}) {
   const [tab, setTabState] = useState<Tab>(() => loadTab(trip.id));
   const setTab = (t: Tab) => { saveTab(trip.id, t); setTabState(t); };
-  const [adding, setAdding] = useState(false);
+  // The card Summary asked for: Statements scrolls to it.
   const [card, setCard] = useState<string>();
-  const { show } = useToast();
-  // Offline and read-only: the trip can still be opened and read; only what changes it is locked.
-  const { readOnly } = useSync();
+  const base = data.base;
   const open = trip.status === "open";
   const items = useMemo(() => data.items.filter((i) => i.tripId === trip.id), [data.items, trip.id]);
-  const totals = useMemo(() => tripTotals(trip, items, data.base), [trip, items, data.base]);
+  const totals = useMemo(() => tripTotals(trip, items, base), [trip, items, base]);
+  const posted = useMemo(() => data.posted.filter((e) => e.tripId === trip.id), [data.posted, trip.id]);
+  const mine = open ? totals.mine : concludedTotals(posted).mine;
 
-  if (adding && open) {
+  const onExpenses = open && tab === "Expenses";
+  // The day buttons belong to Expenses; a phone keeps "You can still spend" there too.
+  const top = <TripTop trip={trip} items={items} base={base} mine={mine} today={today()} showDays={onExpenses} showSay={wide || onExpenses} />;
+  // A computer shows one filled button: once the trip can be finished, that one is Finish trip, and while
+  // an expense is being edited it is that form's Save.
+  const ready = open && tab === "Summary" && concludePlan(trip, items, data.accounts, base).problems.length === 0;
+  const addButton = open && <button type="button" className={wide && (ready || editing) ? "sbtn big" : "sbtn fill big"} disabled={locked} onClick={onAdd}>Add expense</button>;
+  const seg = open && <Segmented label="Trip view" value={tab} options={TABS} onChange={(v) => { setCard(undefined); setTab(v); }} />;
+  const content = !open || tab === "Summary"
+    ? <Summary trip={trip} data={data} items={items} totals={totals} locked={locked} onCard={(id) => { setCard(id); setTab("Statements"); }} onEdit={onEdit} onDeleted={onDeleted} onShowInLedger={onShowInLedger} />
+    : tab === "Statements" ? <Statement trip={trip} data={data} items={items} card={card} locked={locked} />
+    : <Expenses trip={trip} data={data} items={items} onItem={onItem} />;
+
+  if (wide) {
     return (
-      <div className="tripview">
-        <div className="toolrow"><span className="nav"><button className="title back" onClick={() => setAdding(false)}><PrevIcon />{trip.name}</button></span></div>
-        <h2 className="cvtitle">Add expense</h2>
-        <AddForm trip={{ trip }} onDone={(s) => { if (s) show({ message: s.toast ?? s.message, sub: s.sub, undo: s.undo }); }} />
+      <div className="travelwide">
+        <div className="travelside">
+          <div className="traveltitle"><button type="button" className="backbtn" aria-label="Back" onClick={onBack}><PrevIcon /></button><h1>{trip.name}</h1>{when}</div>
+          {top}
+          {addButton}
+        </div>
+        <section className="travelpane" aria-label="Trip details">
+          {editing && open ? (
+            <div className="tripdock" ref={paneRef}>
+              {asks}
+              <Dock onClose={onCloseItem} locked>
+                <SheetHead title="Edit expense" onAction={onCloseItem} />
+                <TripExpense key={editing.id} trip={trip} item={editing} data={data} onDone={onItemDone} />
+              </Dock>
+            </div>
+          ) : (
+            <>
+              <div className="travelseg">{seg}</div>
+              {content}
+            </>
+          )}
+        </section>
       </div>
     );
   }
-
-  return <Body trip={trip} data={data} items={items} totals={totals} tab={tab} setTab={setTab} card={card} setCard={setCard} onBack={onBack} onAdd={() => setAdding(true)} open={open} locked={readOnly} onShowInLedger={onShowInLedger} />;
-}
-
-function Body({ trip, data, items, totals, tab, setTab, card, setCard, onBack, onAdd, open, locked, onShowInLedger }: {
-  locked: boolean; onShowInLedger: (tripId: string) => void;
-  trip: Trip; data: TravelData; items: TripItem[]; totals: ReturnType<typeof tripTotals>; tab: Tab; setTab: (t: Tab) => void;
-  card?: string; setCard: (c?: string) => void; onBack: () => void; onAdd: () => void; open: boolean;
-}) {
-  const base = data.base;
-  const t = today();
-  const left = budgetLeft(trip, totals);
-  const day = perDay(trip, totals, t);
-  const left_days = daysLeft(trip, t);
-  const fmt = (n: number) => formatMinor(n, base);
-  const range = `${labelShort(trip.start)}${trip.days > 1 ? ` to ${labelShort(tripEnd(trip))}` : ""}`;
-  const budgetWords = trip.budget === undefined ? "" : left! >= 0
-    ? `${fmt(left!)} left of ${fmt(trip.budget)}`
-    : `${fmt(-left!)} over the ${fmt(trip.budget)} budget`;
   return (
-    <div className="tripview">
-      <div className="toolrow"><span className="nav"><button className="title back" onClick={onBack}><PrevIcon />Travel</button></span></div>
-      <h2 className="cvtitle">{trip.name}</h2>
-      {/* The rail shows a pattern, so it waits for a few expenses. */}
-      {open && totals.count >= 3 && <DayRail trip={trip} items={items} base={base} today={t} />}
-      <p className="mute tripline">
-        {open ? `${tripPhase(trip, t).kind === "after" ? "Ended" : phaseText(trip, t)} · ${range}` : `Concluded · ${range}`}
-      </p>
-      {open && trip.budget !== undefined && (
-        <>
-          <p className="tripbudget" aria-live="polite">
-            {budgetWords}
-            {left! >= 0 && day !== undefined && left_days > 0 ? <span className="mute"> · {fmt(day)} a day for {left_days} {left_days === 1 ? "day" : "days"}</span> : null}
-          </p>
-          <BudgetMeter budget={trip.budget} mine={totals.mine} days={trip.days} label={budgetWords} />
-        </>
-      )}
-      {open && <Segmented label="Trip view" value={tab} options={TABS} onChange={(v) => { setCard(undefined); setTab(v); }} />}
-      {open && tab === "Expenses" && <Expenses trip={trip} data={data} items={items} onAdd={onAdd} locked={locked} />}
-      {open && tab === "Statements" && <Statement trip={trip} data={data} items={items} card={card} onCard={setCard} open={open} locked={locked} />}
-      {(!open || tab === "Summary") && <Summary trip={trip} data={data} items={items} totals={totals} locked={locked} onCard={(id) => { setCard(id); setTab("Statements"); }} onBack={onBack} onShowInLedger={onShowInLedger} />}
+    <div className="travelcol trippage">
+      {top}
+      {seg}
+      {content}
+      {open && tab === "Expenses" && <div className="savebar addbar">{addButton}</div>}
     </div>
   );
 }
 
 // ---- Expenses --------------------------------------------------------------------------------
 
-function Expenses({ trip, data, items, onAdd, locked }: { trip: Trip; data: TravelData; items: TripItem[]; onAdd: () => void; locked: boolean }) {
+// The expense opened last, to put the focus back on its row.
+let lastOpened: string | undefined;
+
+function Expenses({ trip, data, items, onItem }: { trip: Trip; data: TravelData; items: TripItem[]; onItem: (id: string) => void }) {
   const base = data.base;
-  const [editing, setEditing] = useState<TripItem>();
-  const wide = useWide();
+  // A refund has nothing to edit: its own small sheet offers Delete.
+  const [refund, setRefund] = useState<string>();
   const days = useMemo(() => {
     const by = new Map<string, TripItem[]>();
     for (const i of [...items].sort((a, z) => (a.date !== z.date ? (a.date < z.date ? 1 : -1) : a.createdAt < z.createdAt ? 1 : -1))) by.set(i.date, [...(by.get(i.date) ?? []), i]);
     return [...by];
   }, [items]);
-  // The edit sheet shows the item as it is now; it closes when the item is gone.
-  const current = editing && items.find((i) => i.id === editing.id);
-  useEffect(() => { if (editing && !current) setEditing(undefined); }, [editing, current]);
+  const current = items.find((i) => i.id === refund);
+  // Back from an expense, the focus returns to its row.
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const id = lastOpened;
+    lastOpened = undefined;
+    if (id) list.current?.querySelector<HTMLElement>(`[data-item="${id}"]`)?.focus();
+  }, []);
+  const pick = (i: TripItem) => {
+    if (i.refund) return setRefund(i.id);
+    lastOpened = i.id;
+    onItem(i.id);
+  };
+  const money = (n: number) => (n < 0 ? `+${formatMinor(-n, base)}` : formatMinor(n, base));
 
   return (
-    <>
+    <div ref={list} className="tripitems">
       {!items.length ? (
-        <p className="mute emptyline">Nothing logged on this trip yet.</p>
+        <p className="mute tripnone">No expenses yet</p>
       ) : days.map(([date, its]) => {
-        const sum = its.reduce((n, i) => n + (baseOf(i, trip, base) ?? 0) * (i.refund ? -1 : 1), 0);
-        const est = its.some((i) => !isFinal(i, base));
+        // The day's figures are the trip's own sums over that day: paid, and your share of it.
+        const day = tripTotals(trip, its, base);
+        const est = its.some((i) => !isFinal(i, base)) ? "≈ " : "";
+        const name = date === today() ? "Today" : labelDay(date).replace(" ", ", ");
         return (
           <div key={date}>
-            <div className="grp day day-head" role="heading" aria-level={2} aria-label={sum === 0 ? labelDay(date) : `${labelDay(date)}, ${est ? "about " : ""}${formatMinor(Math.abs(sum), base)}${sum < 0 ? " back" : ""}`}>
-              <span className="dnum" aria-hidden="true">{Number(date.slice(8))}</span>
-              <span className="dname" aria-hidden="true">{labelDay(date).replace(/\s*\d+$/, "")}</span>
-              <span className="r">{sum > 0 ? `${est ? "≈ " : ""}${formatMinor(sum, base)}` : sum < 0 ? <span className="in">+{est ? "≈ " : ""}{formatMinor(-sum, base)}</span> : ""}</span>
+            <div className="tripday" role="heading" aria-level={2}>
+              <b>{name}</b>
+              <span>{day.mine !== day.paid && <small>paid {money(day.paid)}</small>}{est}{money(day.mine)}</span>
             </div>
-            <div className="card">
-              {its.map((i) => <ItemRow key={i.id} item={i} trip={trip} data={data} onOpen={() => setEditing(i)} />)}
-            </div>
+            {its.map((i) => <ItemRow key={i.id} item={i} trip={trip} data={data} onOpen={() => pick(i)} />)}
           </div>
         );
       })}
-      {/* Add expense rides above the tab bar, like Save on the Add tab: the thumb reaches it. */}
-      <div className="savebar addbar"><button type="button" className="btn" disabled={locked} onClick={onAdd}>Add expense</button></div>
-      {current && (wide ? (
-        <Dock onClose={() => setEditing(undefined)} locked><ItemSheet item={current} trip={trip} data={data} onClose={() => setEditing(undefined)} /></Dock>
-      ) : (
-        <Sheet onClose={() => setEditing(undefined)} locked><ItemSheet item={current} trip={trip} data={data} onClose={() => setEditing(undefined)} /></Sheet>
-      ))}
-    </>
+      {current && <Sheet onClose={() => setRefund(undefined)} locked><RefundOnly item={current} onClose={() => setRefund(undefined)} /></Sheet>}
+    </div>
   );
 }
 
@@ -153,70 +162,24 @@ function ItemRow({ item, trip, data, onOpen }: { item: TripItem; trip: Trip; dat
   const final = isFinal(item, base);
   const foreign = item.currency !== base;
   const fmt = (n: number) => formatMinor(n, base);
+  const mine = item.split && !item.refund && b !== undefined ? tripTotals(trip, [item], base).mine : undefined;
   return (
-    <button className="row item" onClick={onOpen} title="Edit">
-      <span className="main">
-        <span className="l1">{item.note || item.category || "Expense"}</span>
-        <span className="l2">
-          <i className={`dot tone-${categoryTone(item.category)}`} aria-hidden="true" />
-          <span>{item.category || "Other"}</span>
-          {item.split && <span className="tag">split</span>}
-          {item.refund && <span className="tag">refund</span>}
-          <span className="acct">{accountLabel(data.accounts, item.accountId)}</span>
-        </span>
+    <button type="button" className="setrow" data-item={item.id} onClick={onOpen} title="Edit">
+      <span className="m">
+        {item.note || item.category || "Expense"}
+        <small>
+          <i className={`dot tone-${categoryTone(item.category)}`} aria-hidden="true" />{" "}
+          {item.category || "Other"}{item.refund ? ", refund" : ""}, {accountLabel(data.accounts, item.accountId)}{mine !== undefined && mine !== b ? `, yours ${fmt(mine)}` : ""}
+        </small>
       </span>
-      <span className={item.refund ? "money in" : "money"}>
-        <span>{item.refund ? "+" : ""}{formatMinor(item.amount, item.currency)}</span>
-        {/* Wet or set: an estimate is light and starts with a wavy equals; a final figure is firm and ticked. */}
-        {foreign && (b === undefined ? <span className="approx">Add a rate</span> : final
-          ? <span className="approx set"><CheckIcon />{fmt(b)}<span className="visually-hidden"> final</span></span>
-          : <span className="approx wet">≈ {fmt(b)}<span className="visually-hidden"> estimated</span></span>)}
+      <span className={item.refund ? "a in" : "a"}>
+        {item.refund ? "+" : ""}{formatMinor(item.amount, item.currency)}
+        {/* An estimate starts with "about"; a final figure is ticked. */}
+        {foreign && (b === undefined ? <small>Add a rate</small> : final
+          ? <small><CheckIcon />{fmt(b)}<span className="visually-hidden"> final</span></small>
+          : <small>≈ {fmt(b)}<span className="visually-hidden"> estimated</span></small>)}
       </span>
     </button>
-  );
-}
-
-function ItemSheet({ item, trip, data, onClose }: { item: TripItem; trip: Trip; data: TravelData; onClose: () => void }) {
-  const { changed } = useLedger();
-  const [refunding, setRefunding] = useState(false);
-  const refunds = data.items.filter((i) => i.refund && i.refundOf === item.id);
-  const left = item.amount - refunds.reduce((n, r) => n + r.amount, 0);
-  if (refunding) return <RefundSheet item={item} left={left} onDone={() => { changed(); onClose(); }} onCancel={() => setRefunding(false)} />;
-  if (item.refund) return <RefundOnly item={item} onClose={onClose} />;
-  return (
-    <>
-      <h3>Edit expense</h3>
-      <AddForm trip={{ trip, item }} onDone={onClose} />
-      {left > 0 && <button type="button" className="btn ghost sm refundbtn" onClick={() => setRefunding(true)}>Refund</button>}
-    </>
-  );
-}
-
-function RefundSheet({ item, left, onDone, onCancel }: { item: TripItem; left: number; onDone: () => void; onCancel: () => void }) {
-  const { store } = useLedger();
-  const [amount, setAmount] = useState("");
-  const [date, setDate] = useState(today());
-  const [err, setErr] = useState("");
-  async function save() {
-    setErr("");
-    const minor = parseMinor(amount, item.currency);
-    if (!minor) return setErr("Enter a valid amount");
-    if (minor > left) return setErr("That is more than is left to refund");
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return setErr("Pick a date");
-    try {
-      await addTripItem(store, { tripId: item.tripId, date, amount: minor, currency: item.currency, rate: item.rate, category: item.category, note: item.note ? `Refund: ${item.note}` : "Refund", accountId: item.accountId, refund: true, refundOf: item.id });
-      onDone();
-    } catch (e) { setErr(e instanceof Error ? e.message : "Could not save"); }
-  }
-  return (
-    <>
-      <h3>Refund</h3>
-      <p className="mute small">Up to {formatMinor(left, item.currency)} of {item.note || item.category || "this expense"}. The statement shows the credit; type it on the Statements tab.</p>
-      <label className="field"><b>Amount</b><MoneyInput value={amount} onChange={setAmount} currency={item.currency} autoFocus /></label>
-      <label className="field"><b>When</b><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
-      {err && <p className="err" role="alert">{err}</p>}
-      <div className="actions"><button type="button" className="btn ghost" onClick={onCancel}>Back</button><button type="button" className="btn" onClick={() => void save()}>Save refund</button></div>
-    </>
   );
 }
 
@@ -240,20 +203,22 @@ function RefundOnly({ item, onClose }: { item: TripItem; onClose: () => void }) 
   );
 }
 
-// ---- Summary, the record and Conclude --------------------------------------------------------
+// ---- Summary, the record and Finish ----------------------------------------------------------
 
-function Summary({ trip, data, items, totals, locked, onCard, onBack, onShowInLedger }: { locked: boolean; onShowInLedger: (tripId: string) => void; trip: Trip; data: TravelData; items: TripItem[]; totals: ReturnType<typeof tripTotals>; onCard: (id: string) => void; onBack: () => void }) {
+function Summary({ trip, data, items, totals, locked, onCard, onEdit, onDeleted, onShowInLedger }: {
+  trip: Trip; data: TravelData; items: TripItem[]; totals: ReturnType<typeof tripTotals>; locked: boolean;
+  onCard: (id: string) => void; onEdit: () => void; onDeleted: () => void; onShowInLedger: () => void;
+}) {
   const base = data.base;
   const { store, changed } = useLedger();
   const { show } = useToast();
-  const [editing, setEditing] = useState(false);
   const open = trip.status === "open";
   const fmt = (n: number) => formatMinor(n, base);
   const plan = useMemo(() => (open ? concludePlan(trip, items, data.accounts, base) : undefined), [open, trip, items, data.accounts, base]);
   const summary = plan && !plan.problems.length ? concludeSummary(plan.entries) : undefined;
-  const reasons = useRef<HTMLParagraphElement>(null);
+  const reasons = useRef<HTMLDivElement>(null);
   const whyId = useId();
-  // Conclude is the main button once the trip is over; while it runs it stays quiet, because more expenses are coming.
+  // Finish is the main button once it can be done.
   const ended = tripPhase(trip, today()).kind === "after";
   const posted = useMemo(() => data.posted.filter((e) => e.tripId === trip.id), [data.posted, trip.id]);
   const record = useMemo(() => concludedTotals(posted), [posted]);
@@ -263,130 +228,97 @@ function Summary({ trip, data, items, totals, locked, onCard, onBack, onShowInLe
     try {
       const { entries } = await concludeTrip(store, trip.id, data.accounts, base);
       changed();
-      show({ message: `Concluded: ${trip.name}, ${entries.length} ${entries.length === 1 ? "entry" : "entries"}`, undo: async () => { await undoConclude(store, trip.id); }, failed: "Could not undo. The entries are still in your Ledger." });
+      show({ message: `Finished: ${trip.name}, ${entries.length} ${entries.length === 1 ? "entry" : "entries"}`, undo: async () => { await undoConclude(store, trip.id); }, failed: "Could not undo. The entries are still in your Ledger." });
     } catch (e) {
-      show({ message: e instanceof Error ? e.message : "Could not conclude" });
+      show({ message: e instanceof Error ? e.message : "Could not finish the trip" });
     }
   }
   async function remove() {
     const { stamp } = await deleteTrip(store, trip.id);
     changed();
-    onBack();
+    onDeleted();
     show({ message: `Deleted: ${trip.name}`, undo: async () => { await restoreTrip(store, trip.id, stamp); }, failed: "Could not undo. The trip is still deleted." });
   }
 
   const cardName = (id: string) => accountLabel(data.accounts, id === "none" ? undefined : id);
+  const personName = (id: string) => data.people.find((p) => p.id === id)?.name ?? "Someone";
   const categories = open ? totals.byCategory : record.byCategory;
-  const mine = open ? totals.mine : record.mine;
   const paid = open ? totals.paid : record.paid;
-  const left = budgetLeft(trip, { mine });
+  const mine = open ? totals.mine : record.mine;
+  const figure = (label: ReactNode, value: ReactNode, sub?: string) => <div className="setf"><span className="m">{label}{sub && <small>{sub}</small>}</span><span className="a">{value}</span></div>;
+  const waitingCount = plan?.waiting.reduce((n, w) => n + w.count, 0) ?? 0;
+
+  const where = categories.length > 1 && (
+    <>
+      <h2 className="seth">Where it went</h2>
+      {categories.map((c) => <div key={c.category} className="tripleg"><i className={`dot tone-${categoryTone(c.category)}`} aria-hidden="true" /><span>{c.category}</span><b>{fmt(c.paid)}</b></div>)}
+    </>
+  );
+
+  if (!open) {
+    return (
+      <>
+        {posted.length > 0 && <button type="button" className="setrow" onClick={onShowInLedger}><span className="m triplink">See it in the Ledger</span><NextIcon /></button>}
+        <h2 className="seth">Expenses</h2>
+        {[...posted].sort((a, z) => newestFirst({ type: "entry", date: a.date, entry: a }, { type: "entry", date: z.date, entry: z })).map((e) => (
+          <div key={e.id} className="setf">
+            <span className="m">{e.note || e.category || "Expense"}<small><i className={`dot tone-${categoryTone(e.category)}`} aria-hidden="true" /> {e.category || "Other"}{e.refund ? ", refund" : ""}, {cardName(e.accountId ?? "none")}, {labelShort(e.date)}{e.split && !e.refund && myShare(e.amount, e.split) !== e.amount ? `, yours ${fmt(myShare(e.amount, e.split))}` : ""}</small></span>
+            <span className={e.refund ? "a in" : "a"}>{e.refund ? "+" : ""}{fmt(e.amount)}{e.local && <small>{formatMinor(e.local.amount, e.local.currency)}</small>}</span>
+          </div>
+        ))}
+        {mine !== paid && figure("You paid", fmt(paid))}
+        {mine !== paid && figure("Your share", fmt(mine))}
+        {byCardPosted.length > 1 && byCardPosted.map((c) => <div key={c.accountId}>{figure(cardName(c.accountId), fmt(c.paid), `${c.count} ${c.count === 1 ? "entry" : "entries"}`)}</div>)}
+        {where}
+        <fieldset className="plain" disabled={locked}>
+          <div className="tripfoot"><ConfirmButton danger label="Delete record" ask={`Delete the ${trip.name} record? Its ${posted.length} entries stay.`} onConfirm={() => void remove()} /></div>
+        </fieldset>
+      </>
+    );
+  }
 
   return (
     <>
-      {/* The job first: what is left to do, then Conclude, then the figures. */}
-      {open && plan && (
-        <div className="concludebox">
+      {figure("You paid", fmt(paid))}
+      {figure("Your share", fmt(mine))}
+      {summary?.owed.map((o) => <div key={o.personId}>{figure(o.amount > 0 ? `${personName(o.personId)} owes you` : `You owe ${personName(o.personId)}`, <span className={o.amount > 0 ? "in" : undefined}>{fmt(Math.abs(o.amount))}</span>)}</div>)}
+      {totals.byCard.map((c) => {
+        const needs = items.filter((i) => (i.accountId ?? "none") === c.accountId && i.currency !== base);
+        return (
+          <button key={c.accountId} type="button" className="setrow" onClick={() => onCard(c.accountId)}>
+            <span className="m">{cardName(c.accountId)}<small>{needs.length ? "Statement amounts" : `In ${base}, nothing to type`}{totals.byCard.length > 1 && `, ${fmt(c.paid)}`}</small></span>
+            <span className="a">{c.final} of {c.count} done</span>
+            <NextIcon />
+          </button>
+        );
+      })}
+      {totals.unrated > 0 && <p className="mute small">{totals.unrated} {totals.unrated === 1 ? "expense has" : "expenses have"} no rate and {totals.unrated === 1 ? "is" : "are"} left out. Add a rate under Edit trip.</p>}
+      {where}
+      <fieldset className="plain" disabled={locked}>
+        <div className="tripfoot">
+          <button type="button" className="sbtn" onClick={onEdit}>Edit trip</button>
+          <ConfirmButton danger label="Delete trip" ask={`Delete ${trip.name} and its ${items.length} ${items.length === 1 ? "expense" : "expenses"}?`} onConfirm={() => void remove()} />
+        </div>
+        <div className="tripfinish">
           {summary ? (
-            <p className="concludesum" aria-live="polite">
-              Adds {summary.count} {summary.count === 1 ? "entry" : "entries"} to your Ledger{summary.from === summary.to ? ` on ${labelShort(summary.from)}` : ` from ${labelShort(summary.from)} to ${labelShort(summary.to)}`}, {fmt(summary.paid)}.
-              {owedLines(summary.owed, data.people, fmt).map((l) => ` ${l}.`).join("")}
+            <p aria-live="polite">
+              Finishing adds {summary.count} {summary.count === 1 ? "expense" : "expenses"} to your Ledger, {summary.from === summary.to ? `on ${labelShort(summary.from)}` : `from ${labelShort(summary.from)} to ${labelShort(summary.to)}`}.
               {!ended && ` The trip runs to ${labelShort(tripEnd(trip))}.`}
             </p>
           ) : (
-            <p className="concludewhy" id={whyId} ref={reasons} tabIndex={-1} aria-live="polite">
-              {plan.problems.map((p, i) => <span key={i} className="why">{plan.waiting.length && p.startsWith(waitingText(plan.waiting, data.accounts)) ? (
-                <>{plan.waiting.reduce((n, w) => n + w.count, 0)} still need{plan.waiting.reduce((n, w) => n + w.count, 0) === 1 ? "s" : ""} a statement amount: {plan.waiting.map((w, k) => (
-                  <span key={w.accountId}>{k > 0 && ", "}<button type="button" className="textlink" onClick={() => onCard(w.accountId)}>{cardName(w.accountId)} {w.count}</button></span>
-                ))}</>
-              ) : p}</span>)}
-            </p>
-          )}
-          <fieldset className="plain" disabled={locked}>
-            {summary
-              ? <ConfirmButton primary={ended} label="Conclude trip" ask={`Conclude ${summary.count} ${summary.count === 1 ? "entry" : "entries"}?`} onConfirm={() => void conclude()} />
-              : <button type="button" className="btn ghost" aria-disabled="true" aria-describedby={whyId} onClick={() => reasons.current?.focus()}>Conclude trip</button>}
-          </fieldset>
-        </div>
-      )}
-      {!open && posted.length > 0 && (
-        <div className="concludebox">
-          <button type="button" className="btn" onClick={() => onShowInLedger(trip.id)}>Show in Ledger</button>
-        </div>
-      )}
-
-      <div className="card tripfigures">
-        {open ? <div className="row static"><span>Paid</span><span>{fmt(paid)}</span></div>
-          : <div className="row static"><span>In your Ledger</span><span className="set"><CheckIcon />{fmt(paid)}</span></div>}
-        {mine !== paid && <div className="row static"><span>Your share</span><span>{fmt(mine)}</span></div>}
-        {open && <div className="row static"><span>Final</span><span>{totals.final} of {totals.count}</span></div>}
-        {!open && <div className="row static"><span>Entries</span><span>{posted.length}</span></div>}
-        {trip.budget !== undefined && <div className="row static"><span>Budget</span><span>{fmt(trip.budget)}</span></div>}
-        {trip.budget !== undefined && left !== undefined && (left >= 0 ? <div className="row static"><span>{open ? "Left" : "Under budget by"}</span><span>{fmt(left)}</span></div> : <div className="row static"><span>Over budget by</span><span>{fmt(-left)}</span></div>)}
-      </div>
-      {open && totals.unrated > 0 && <p className="mute small hint">{totals.unrated} {totals.unrated === 1 ? "expense has" : "expenses have"} no rate and {totals.unrated === 1 ? "is" : "are"} left out. Add a rate under Edit trip.</p>}
-      {!open && trip.budget !== undefined && <BudgetMeter budget={trip.budget} mine={mine} days={trip.days} label={left! >= 0 ? `${fmt(left!)} under the ${fmt(trip.budget)} budget` : `${fmt(-left!)} over the ${fmt(trip.budget)} budget`} />}
-
-      {(open ? totals.byCard.length : byCardPosted.length) > 0 && (
-        <>
-          <div className="grp" role="heading" aria-level={2}>By card</div>
-          <div className="card">
-            {open
-              ? totals.byCard.map((c) => (
-                <button key={c.accountId} className="row" onClick={() => onCard(c.accountId)}>
-                  <span>{cardName(c.accountId)}<span className="sub mute small">{c.final} of {c.count} final</span></span>
-                  <span>{fmt(c.paid)}</span>
-                </button>
-              ))
-              : byCardPosted.map((c) => (
-                <div key={c.accountId} className="row static"><span>{cardName(c.accountId)}<span className="sub mute small">{c.count} {c.count === 1 ? "entry" : "entries"}</span></span><span>{fmt(c.paid)}</span></div>
+            <div id={whyId} ref={reasons} tabIndex={-1} aria-live="polite">
+              {plan?.problems.map((p, i) => (
+                <p key={i}>{plan.waiting.length && p === waitingText(plan.waiting, data.accounts)
+                  ? `${waitingCount} ${waitingCount === 1 ? "expense still needs" : "expenses still need"} a statement amount.`
+                  : p.replace("to conclude", "to finish")}</p>
               ))}
-          </div>
-        </>
-      )}
-      {categories.length > 0 && (
-        <>
-          <div className="grp" role="heading" aria-level={2}>By category</div>
-          <div className="card">
-            {categories.map((c) => (
-              <div key={c.category} className="row static"><span><i className={`dot tone-${categoryTone(c.category)}`} aria-hidden="true" /> {c.category}</span><span>{fmt(c.paid)}</span></div>
-            ))}
-          </div>
-        </>
-      )}
-
-      {!open && posted.length > 0 && (
-        <>
-          <div className="grp" role="heading" aria-level={2}>Expenses</div>
-          <div className="card">
-            {[...posted].sort((a, z) => (a.date !== z.date ? (a.date < z.date ? -1 : 1) : a.id < z.id ? -1 : 1)).map((e) => (
-              <div key={e.id} className="row item static">
-                <span className="main">
-                  <span className="l1">{e.note || e.category || "Expense"}</span>
-                  <span className="l2"><i className={`dot tone-${categoryTone(e.category)}`} aria-hidden="true" /><span>{e.category || "Other"}</span>{e.refund && <span className="tag">refund</span>}<span className="acct">{cardName(e.accountId ?? "none")}</span><span className="acct">{labelShort(e.date)}</span></span>
-                </span>
-                <span className={e.refund ? "money in" : "money"}>
-                  <span>{e.refund ? "+" : ""}{fmt(e.amount)}</span>
-                  {e.local && <span className="approx">{formatMinor(e.local.amount, e.local.currency)}</span>}
-                </span>
-              </div>
-            ))}
-          </div>
-        </>
-      )}
-
-      {/* Quiet footer: editing and deleting never compete with Conclude. */}
-      <fieldset className="plain" disabled={locked}>
-        <div className="tripfoot">
-          {open && <button type="button" className="btn ghost" onClick={() => setEditing(true)}>Edit trip</button>}
-          <ConfirmButton danger label={open ? "Delete trip" : "Delete record"} ask={open ? `Delete ${trip.name} and its ${items.length} ${items.length === 1 ? "expense" : "expenses"}?` : `Delete the ${trip.name} record? Its ${posted.length} entries stay.`} onConfirm={() => void remove()} />
+            </div>
+          )}
+          {summary
+            ? <ConfirmButton primary label="Finish trip" ask={`Yes, add ${summary.count} ${summary.count === 1 ? "expense" : "expenses"}`} onConfirm={() => void conclude()} />
+            : <button type="button" className="sbtn big off" aria-disabled="true" aria-describedby={whyId} onClick={() => reasons.current?.focus()}>Finish trip</button>}
         </div>
       </fieldset>
-      {editing && (
-        <Sheet onClose={() => setEditing(false)} locked>
-          <h3>Edit trip</h3>
-          <TripForm trip={trip} onDone={() => setEditing(false)} />
-        </Sheet>
-      )}
     </>
   );
 }

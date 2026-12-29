@@ -22,7 +22,9 @@
   --ink: #0b0c0f;
   --sub: #4a5162; /* secondary text, 7.6:1 on paper */
   --mute: #5a6275; /* captions, 5.8:1 on paper, 5.3:1 on the ground */
-  --line: rgba(11, 12, 15, 0.14);
+  --line: #dfe2e8;
+  --sheet: var(--surface); /* sheets, popovers and menus (lighter than the page in dark) */
+  --menu: #ffffff;
   --line-strong: rgba(11, 12, 15, 0.28);
   --edge: #6b7283; /* the border of every control, 4.6:1 on paper */
   --accent: #1a34e8; /* fills, 7.4:1 on paper; white on it 7.8:1 */
@@ -37,8 +39,17 @@
   --warn: #a37212; /* amber fill, ring, gear dot; never text */
   --warn-ink: #8a5409; /* amber text, 6.0:1 */
   --warn-soft: rgba(163, 114, 18, 0.12);
-  --err: #b3261e;
-  --err-fill: #b3261e;
+  --warn-box: #f8eedb; /* the warning box */
+  /* V3 calendar (drawing dark-colors): a heavier day is darker in light and lighter in dark. */
+  --cal-light: #e3e5e8;
+  --cal-usual: #bfc1c6;
+  --cal-heavy: #5d5f64;
+  --cal-heavy-ink: #ffffff;
+  --bar-empty: #dfe2e8; /* the empty part of a bar */
+  --seg-key: #ffffff; /* the picked part of a segmented control */
+  --seg-shadow: 0 1px 3px rgba(11, 12, 15, 0.14);
+  --err: #c2452d;
+  --err-fill: #c2452d;
   --fill: #eceef2; /* tracks, the preview block, row hover */
   --fill-2: #e3e6eb;
   --fill-3: #c5cad4;
@@ -74,7 +85,8 @@
   --fs-3xl: calc(34px * var(--ts));
   --fig-card: calc(32px * var(--ts));
   --fig-sec: calc(54px * var(--ts));
-  /* The hero and the Add amount do not grow with the text size; at Larger they step down (--hero-scale). */
+  /* The big figures and the Add amount stay the same size at every text size: they never get smaller than at
+     Default, and a word beside them moves to the next line when it has to. */
   --hero-scale: 1;
   --fig-hero: calc(84px * var(--hero-scale));
   --fig-amount: calc(78px * var(--hero-scale));
@@ -101,8 +113,8 @@
   --gutter: 24px;
   --content-max: 1440px;
   --reading-max: 760px;
-  --bar-h: 56px;
-  --tabbar-h: 76px; /* the phone tab bar, safe area padding included */
+  --bar-h: 52px;
+  --tabbar-h: 63px; /* the phone tab bar, safe area padding included */
   /* Stacking: pinned day headers < top bar < phone tab bar < toast < sheets. */
   --z-day: 2;
   --z-bar: 3;
@@ -129,11 +141,13 @@
 /* Dark is opt-in (Settings, Appearance). public/theme.js sets data-theme before first paint. No pure black. */
 :root[data-theme="dark"] {
   --bg: #0d0f14;
-  --surface: #14171e;
+  --surface: #0d0f14;
+  --sheet: #14171e;
+  --menu: #14171e;
   --ink: #f2f3f6;
   --sub: #b0b6c4;
   --mute: #8b92a3;
-  --line: rgba(242, 243, 246, 0.14);
+  --line: #2e3139;
   --line-strong: rgba(242, 243, 246, 0.26);
   --edge: #7a8194;
   --accent: #8c9bff;
@@ -148,6 +162,14 @@
   --warn: #f0b45a;
   --warn-ink: #f0b45a;
   --warn-soft: rgba(240, 180, 90, 0.14);
+  --warn-box: #2d2718;
+  --cal-light: #24262a;
+  --cal-usual: #44464b;
+  --cal-heavy: #8f9195;
+  --cal-heavy-ink: #0b0c0f;
+  --bar-empty: #3a404d;
+  --seg-key: #3a404d;
+  --seg-shadow: none;
   --err: #ff8a80;
   --err-fill: #c0362c;
   --fill: #1b1f28;
@@ -167,12 +189,12 @@
   --toast-line: #1a34e8;
   color-scheme: dark;
 }
-@media (max-width: 700px) { :root { --gutter: 22px; } }
+@media (max-width: 700px) { :root { --gutter: 16px; } }
 /* Phones: the tab bar's full height, its safe-area padding included (the Save bar and toast sit on it). */
 :root { --tabs-total: calc(var(--tabbar-h) - 14px + max(14px, env(safe-area-inset-bottom))); --sticky-top: 72px; }
 @media (max-width: 700px) { :root { --sticky-top: calc(var(--bar-h) + env(safe-area-inset-top)); } }
 :root[data-text="large"] { --ts: 1.15; }
-:root[data-text="larger"] { --ts: 1.3; --hero-scale: 0.85; }
+:root[data-text="larger"] { --ts: 1.3; }
 
 * { box-sizing: border-box; }
 /* No double-tap zoom, and no font inflation when the phone turns. */
@@ -220,34 +242,34 @@ main.reading { --col: var(--reading-max); }
   background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
-.brand { flex: 1; display: flex; align-items: center; font: 400 calc(30px * var(--ts)) var(--fig); letter-spacing: -0.02em; color: var(--ink); }
-.side > button { all: unset; position: relative; display: flex; align-items: center; cursor: pointer; font: 500 var(--fs-base) var(--font); color: var(--sub); white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.brand { flex: 1; display: flex; align-items: center; font: 400 calc(28px * var(--ts)) var(--fig); letter-spacing: -0.02em; color: var(--ink); }
+.side > button { all: unset; position: relative; display: flex; align-items: center; cursor: pointer; font: 400 calc(17px * var(--ts)) var(--font); color: var(--sub); white-space: nowrap; -webkit-tap-highlight-color: transparent; }
 .side > button .icon { display: none; }
 .side > button:hover { color: var(--ink); }
-.side > button.on { color: var(--ink); }
-.side > button.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); }
+.side > button.on { color: var(--ink); font-weight: 600; }
+.side > button.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--accent); }
 .side > button:focus-visible { outline: var(--ring); outline-offset: 4px; border-radius: 4px; }
-.topacts { flex: 1; justify-content: flex-end; align-self: center; }
+.topacts { display: flex; flex: none; align-self: center; margin-left: var(--sp-2); }
 /* Between a phone and a wide screen the bar is tight, most of all with larger text: the gaps close up, the
    wordmark is smaller, and a long pill label ends in an ellipsis, so the gear never leaves the screen. */
 @media (min-width: 701px) and (max-width: 899px) {
   .side { gap: var(--sp-3); }
   .brand { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(24px * var(--ts)); }
-  .topacts { flex: none; }
-  .topacts .pill { max-width: 170px; }
 }
 /* Each room's header: its title in Spectral. Computers: a page title (the pill and gear are in the top
    bar). Phones: sticky, with the pill and gear; a hairline appears once the page has scrolled. */
 .bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3);
+  gap: var(--sp-2);
   padding: var(--sp-6) max(var(--gutter), calc((100% - var(--col)) / 2)) 0;
 }
-.bar h1 { font: 300 var(--fs-3xl)/1.05 var(--fig); letter-spacing: -0.025em; color: var(--ink); margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bar .baracts { display: none; }
-.baracts { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.bar h1 { font: 400 calc(30px * var(--ts))/1.1 var(--fig); letter-spacing: -0.01em; color: var(--ink); margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.baracts { display: inline-flex; align-items: center; gap: var(--sp-2); flex: none; margin-left: auto; }
+.headgear { display: none; }
+.backbtn { all: unset; box-sizing: border-box; width: var(--hit); height: var(--hit); margin-left: -12px; flex: none; display: grid; place-items: center; border-radius: 50%; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.backbtn:focus-visible { outline: var(--ring); outline-offset: -2px; }
+.backbtn .icon.glyph { width: 24px; height: 24px; }
 .body { padding: var(--sp-5) max(var(--gutter), env(safe-area-inset-right)) var(--sp-7) max(var(--gutter), env(safe-area-inset-left)); }
 .win .body > * { max-width: var(--col); margin-inline: auto; } /* .win: outranks fieldset.plain's margin: 0 */
 /* Offline: a bordered block under the header, with Edit offline and Retry. */
@@ -265,18 +287,18 @@ main.reading { --col: var(--reading-max); }
     z-index: var(--z-tabs);
     height: var(--tabs-total);
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 0;
     padding: 0 max(4px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
     border-bottom: 0;
     border-top: 1px solid var(--line);
   }
   .brand, .topacts { display: none; }
-  .side > button { flex-direction: column; justify-content: flex-start; gap: 3px; padding-top: 10px; font-size: min(var(--fs-xs), 12px); color: var(--mute); text-align: center; min-width: 0; }
-  .side > button .icon { display: block; width: 22px; height: 22px; flex: none; }
+  .side > button { flex-direction: column; justify-content: flex-start; gap: 2px; padding-top: 6px; font-size: min(calc(13px * var(--ts)), 14px); color: var(--sub); text-align: center; min-width: 0; }
+  .side > button .icon { display: block; width: 24px; height: 24px; flex: none; }
   .side > button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .side > button.on { font-weight: 600; }
-  .side > button.on::after { top: -1px; bottom: auto; left: 50%; right: auto; width: 22px; margin-left: -11px; }
+  .side > button.on { color: var(--accent-ink); font-weight: 600; }
+  .side > button.on::after { display: none; }
   .side > button:focus-visible { outline-offset: -2px; }
   .bar {
     position: sticky;
@@ -288,10 +310,14 @@ main.reading { --col: var(--reading-max); }
     border-bottom: 1px solid transparent;
   }
   .bar.scrolled { border-bottom-color: var(--line); }
-  /* The title gives way first on narrow phones and at large text sizes, so the pill and gear always fit. */
-  .bar h1 { font-size: min(var(--fs-3xl), 8.5vw); }
-  .bar .baracts { flex: none; }
-  .bar .baracts { display: inline-flex; }
+  /* The title gives way first on narrow phones and at large text sizes, so the gear always fits. */
+  .bar h1 { font-size: min(calc(30px * var(--ts)), 8.5vw); }
+  /* A long title takes a second line rather than losing its end. */
+  .bar { height: auto; min-height: calc(var(--bar-h) + env(safe-area-inset-top)); }
+  .bar h1 { white-space: normal; overflow-wrap: anywhere; text-wrap: balance; }
+  /* Room above and below, so a second line does not sit on the edge. */
+  .bar { padding-top: calc(env(safe-area-inset-top) + 4px); padding-bottom: 4px; }
+  .headgear { display: inline-flex; }
   .body { padding-bottom: calc(var(--tabs-total) + var(--sp-5)); }
 }
 /* The sync pill: text always shown, a dot for the state. */
@@ -303,12 +329,17 @@ main.reading { --col: var(--reading-max); }
 .pill.needs-sync i { background: var(--warn); }
 @media (max-width: 400px) { .pill { padding: 0 10px; font-size: min(calc(13px * var(--ts)), 14px); } }
 .pill::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--hit); transform: translateY(-50%); }
-/* The gear: Settings, from every room. Filled while Settings is open; an amber dot when it needs you. */
-.gear { all: unset; box-sizing: border-box; position: relative; width: 36px; height: 36px; flex: none; border-radius: 50%; border: 1px solid var(--edge); display: grid; place-items: center; cursor: pointer; color: var(--ink); -webkit-tap-highlight-color: transparent; }
-.gear .icon { width: 20px; height: 20px; }
-.gear::before { content: ""; position: absolute; inset: calc((36px - var(--hit)) / 2); border-radius: 50%; }
-.gear.on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
-.gear-dot { position: absolute; top: -1px; right: -1px; width: 9px; height: 9px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 0 2px var(--surface); }
+/* The gear: Settings, from every screen. Filled while Settings is open; an amber dot when it needs you. */
+.gear { all: unset; box-sizing: border-box; position: relative; width: var(--hit); height: var(--hit); flex: none; border-radius: 50%; background: var(--fill); display: grid; place-items: center; cursor: pointer; color: var(--ink); -webkit-tap-highlight-color: transparent; }
+.gear .icon { width: 24px; height: 24px; }
+.gear.on { background: var(--ink); color: var(--surface); }
+/* A computer marks Settings as it marks an open tab: the gear stays grey, with the blue line under it. */
+@media (min-width: 701px) {
+  .gear.on { background: var(--fill); color: var(--ink); }
+  .gear.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -15px; height: 3px; background: var(--accent); }
+}
+.gear:focus-visible { outline: var(--ring); outline-offset: 2px; }
+.gear-dot { position: absolute; top: 3px; right: 3px; width: 10px; height: 10px; border-radius: 50%; background: var(--warn); }
 /* Drawn glyphs (src/ui/icons.tsx). */
 .icon.glyph { width: 18px; height: 18px; flex: none; }
 
@@ -344,14 +375,14 @@ option, optgroup { background-color: var(--surface); color: var(--ink); }
   .field.wide > b { flex: 1 1 100%; max-width: none; }
   .field.wide input { flex: 1; max-width: none; }
 }
-/* Segmented: an edged track; the picked option is ink with paper text, and a key slides under it. */
-.seg { position: relative; display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--edge); border-radius: 999px; isolation: isolate; }
-.seg button { all: unset; box-sizing: border-box; position: relative; display: inline-flex; align-items: center; justify-content: center; height: 32px; padding: 0 16px; border-radius: 999px; font: 500 var(--fs-md) var(--font); color: var(--sub); cursor: pointer; white-space: nowrap; }
-.seg button.on { background: var(--ink); color: var(--surface); font-weight: 600; }
+/* Segmented: a filled track; the picked part is a raised key that slides under it. */
+.seg { position: relative; display: inline-flex; gap: 2px; padding: 3px; background: var(--fill); border-radius: 12px; isolation: isolate; }
+.seg button { all: unset; box-sizing: border-box; position: relative; display: inline-flex; align-items: center; justify-content: center; height: 38px; padding: 0 16px; border-radius: 9px; font: 400 var(--fs-base) var(--font); color: var(--ink); cursor: pointer; white-space: nowrap; }
+.seg button.on { background: var(--seg-key); box-shadow: var(--seg-shadow); font-weight: 600; }
 @media (max-width: 400px) { .seg button { padding: 0 11px; } }
-.seg.thumbed::before { content: ""; position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 0; width: var(--thumb-w, 0); transform: translateX(var(--thumb-x, 0)); border-radius: 999px; background: var(--ink); transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), width 220ms cubic-bezier(0.16, 1, 0.3, 1); }
+.seg.thumbed::before { content: ""; position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 0; width: var(--thumb-w, 0); transform: translateX(var(--thumb-x, 0)); border-radius: 9px; background: var(--seg-key); box-shadow: var(--seg-shadow); transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), width 220ms cubic-bezier(0.16, 1, 0.3, 1); }
 .seg.thumbed.still::before { transition: none; }
-.seg.thumbed button.on { background: none; }
+.seg.thumbed button.on { background: none; box-shadow: none; }
 /* Full-width switches (Dashboard Month or Year, Coming up's views, Settle up, the Ledger's view). */
 .dashswitch, .cuswitch, .settlehow { display: flex; margin-bottom: var(--sp-4); }
 .dashswitch .seg, .cuswitch .seg, .settlehow .seg { flex: 1 1 auto; }
@@ -360,8 +391,8 @@ option, optgroup { background-color: var(--surface); color: var(--ink); }
 .dashswitch .seg button, .cuswitch .seg button, .settlehow .seg button { flex: 1 1 0; }
 /* Chips: category, People, Paid by. Edged pills; picked ones are ink with paper text. */
 .picks { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-.pick { all: unset; box-sizing: border-box; position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; max-width: 100%; padding: 0 15px; border-radius: 999px; border: 1px solid var(--edge); color: var(--ink); font: 500 var(--fs-md) var(--font); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -webkit-tap-highlight-color: transparent; }
-.pick.on { background: var(--ink); color: var(--surface); border-color: var(--ink); font-weight: 600; }
+.pick { all: unset; box-sizing: border-box; position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; max-width: 100%; padding: 0 15px; border-radius: 999px; background: var(--fill); color: var(--ink); font: 400 var(--fs-base) var(--font); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -webkit-tap-highlight-color: transparent; }
+.pick.on { background: var(--ink); color: var(--surface); }
 .pick .dot { width: 9px; height: 9px; }
 .pick.more { color: var(--accent-ink); }
 fieldset:disabled .pick { cursor: default; }
@@ -378,7 +409,7 @@ fieldset:disabled .pick { cursor: default; }
 .toggle.on { background: var(--accent); border-color: var(--accent); }
 .toggle.on i { transform: translateX(20px); background: var(--on-accent); }
 /* Buttons: primary is the accent pill; ghost is edged; an armed Delete is an error outline. */
-.btn { all: unset; box-sizing: border-box; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 28px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font: 600 var(--fs-base) var(--font); cursor: pointer; white-space: nowrap; text-align: center; -webkit-tap-highlight-color: transparent; }
+.btn { all: unset; box-sizing: border-box; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 28px; border-radius: 12px; background: var(--accent); color: var(--on-accent); font: 600 var(--fs-base) var(--font); cursor: pointer; white-space: nowrap; text-align: center; -webkit-tap-highlight-color: transparent; }
 .btn.sm { min-height: 36px; padding: 0 18px; font-size: var(--fs-md); }
 .btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge); }
 .btn.danger { background: transparent; color: var(--err); box-shadow: inset 0 0 0 1px var(--edge); }
@@ -598,14 +629,14 @@ button.link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .ybar.later .ylab { opacity: 0.55; }
 /* Card tiles: a small card face (46 by 30) in the card's own colour beside its name, the state in
    Spectral, then the ruled rows, the ten-tick meter and Pay. */
-.face-blue { --face: linear-gradient(135deg, #2f6fd0, #173c8c); }
-.face-green { --face: linear-gradient(135deg, #1e7a4e, #0f4a30); }
-.face-purple { --face: linear-gradient(135deg, #6b4fbb, #3f2a86); }
-.face-orange { --face: linear-gradient(135deg, #c2562a, #8a3412); }
-.face-red { --face: linear-gradient(135deg, #c6342b, #7e1712); }
-.face-pink { --face: linear-gradient(135deg, #cc4f8b, #8a2a5a); }
-.face-teal { --face: linear-gradient(135deg, #2a8c8c, #145454); }
-.face-graphite { --face: linear-gradient(135deg, #6a7080, #2d313b); }
+.face-blue { --face: #2a62c4; }
+.face-green { --face: #1d6b45; }
+.face-purple { --face: #6a45b8; }
+.face-orange { --face: #bd5a1c; }
+.face-red { --face: #b3261e; }
+.face-pink { --face: #bf3f82; }
+.face-teal { --face: #1f7d78; }
+.face-graphite { --face: #565b68; }
 .cardhead { all: unset; box-sizing: border-box; display: block; width: 100%; padding-bottom: var(--sp-2); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .cardhead > .mute:first-child { display: flex; align-items: center; gap: 10px; font: 600 var(--fs-base) var(--font); color: var(--ink); }
 .cardhead > .mute:first-child::before { content: ""; flex: none; width: 46px; height: 30px; border-radius: var(--r-face); background: linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.55)) 6px 6px / 10px 7px no-repeat, var(--face, var(--fill-2)); }
@@ -775,12 +806,7 @@ fieldset:disabled .swatch { cursor: default; }
 .checklist li.done .tick { border-color: var(--good-ink); color: var(--good-ink); }
 .checklist .tick .icon { width: 12px; height: 12px; }
 
-/* ---------- Add ---------- */
-/* The slip: no plate, ruled fields. The amount is the input itself, Spectral 200 at the amount size. */
-.addcard, .addcard.glasscard { max-width: 520px; margin: 0 auto; background: none; box-shadow: none; border-radius: 0; }
-.addkind { display: flex; margin-bottom: var(--sp-4); }
-.addkind .seg { flex: 1 1 auto; }
-.addkind .seg button { flex: 1 1 0; }
+/* ---------- the entry forms in sheets (the Add tab's own screen is in areas/add.css) ---------- */
 .amt { display: flex; align-items: flex-end; gap: var(--sp-3); margin-bottom: var(--sp-2); }
 .amt input { flex: 1; min-width: 0; font: 200 min(var(--fig-amount), 17vw)/1.05 var(--fig); letter-spacing: -0.04em; text-align: left; padding: 0; }
 .amt input:focus { outline: none; border-bottom: 2px solid var(--accent); }
@@ -799,18 +825,6 @@ fieldset:disabled .swatch { cursor: default; }
 .pv { margin: var(--sp-3) 0 0; padding: 12px 16px; border-radius: var(--r-slip); background: var(--fill); font: 500 calc(14.5px * var(--ts))/1.55 var(--font); }
 .pv p { margin: 2px 0; }
 .pv .err { margin: 0; }
-/* Again: two-line chips in a sideways row above Note; the third is cut off so the row reads as scrollable. */
-.again { margin: var(--sp-2) 0; }
-.again-label { display: block; font: var(--label); color: var(--sub); margin-bottom: var(--sp-1); }
-.again-row { display: flex; gap: var(--sp-2); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 calc(-1 * var(--gutter)); padding: 2px var(--gutter) 4px; scroll-padding-inline: var(--gutter); }
-.again-row::-webkit-scrollbar { display: none; }
-.again-chip { all: unset; box-sizing: border-box; flex: 0 0 auto; scroll-snap-align: start; min-width: 96px; max-width: 42%; min-height: 54px; padding: 8px 14px; border-radius: var(--r-pop); border: 1px solid var(--edge); display: flex; flex-direction: column; justify-content: center; gap: 2px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.again-chip b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.again-chip span { font-size: var(--fs-sm); color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.again-chip:active { background: var(--fill); }
-.again-chip.on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
-.again-chip.on span { color: var(--surface); }
-fieldset:disabled .again-chip { cursor: default; }
 /* The Save bar: always in view above the phone tab bar, the error just above it; with the keyboard open
    (kb-open, from visualViewport) the tab bar hides and the bar rides the keyboard. */
 .savebar { display: flex; flex-direction: column; align-items: flex-end; gap: var(--sp-2); margin-top: var(--sp-4); }
@@ -828,7 +842,7 @@ fieldset:disabled .again-chip { cursor: default; }
 /* Sheets: paper; a centred box on wide screens with a close button, a bottom sheet with a grab handle on
    phones. They slide in and away (fades with Reduce Motion). */
 .scrim { position: fixed; inset: 0; background: var(--scrim); display: flex; align-items: center; justify-content: center; z-index: var(--z-scrim); padding: 16px; }
-.glasscard { background: var(--surface); border-radius: var(--r-sheet); box-shadow: var(--elev-pop); }
+.glasscard { background: var(--sheet); border-radius: var(--r-sheet); box-shadow: var(--elev-pop); }
 .sheet { position: relative; width: 520px; max-width: 100%; max-height: 90vh; overflow: auto; padding: 24px 28px 28px; color: var(--ink); }
 .sheet:focus { outline: none; }
 .sheet h3 { font: 300 var(--fs-2xl)/1.15 var(--fig); letter-spacing: -0.015em; margin: 0 0 var(--sp-2); }
@@ -875,7 +889,7 @@ details { margin: var(--sp-2) 0; font-size: var(--fs-md); color: var(--sub); }
 .steps { margin: 6px 0 0; padding-left: 18px; }
 .steps li { margin: 3px 0; }
 /* The breakdown popover: paper, inside its card, never wider than it. */
-.pop { position: absolute; z-index: 1; width: 280px; max-width: calc(100% - 16px); box-sizing: border-box; padding: 14px 16px; border-radius: var(--r-pop); background: var(--surface); color: var(--ink); box-shadow: var(--elev-pop); font-size: var(--fs-md); animation: fade-in 120ms ease-out; }
+.pop { position: absolute; z-index: 1; width: 280px; max-width: calc(100% - 16px); box-sizing: border-box; padding: 14px 16px; border-radius: var(--r-pop); background: var(--sheet); color: var(--ink); box-shadow: var(--elev-pop); font-size: var(--fs-md); animation: fade-in 120ms ease-out; }
 .pop.measuring { visibility: hidden; left: 0; top: 0; }
 .pophead { display: flex; align-items: center; gap: var(--sp-2); font-weight: 600; }
 .pophead i { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--tone, var(--t-gray)); }
@@ -888,9 +902,7 @@ details { margin: var(--sp-2) 0; font-size: var(--fs-md); color: var(--sub); }
 /* The Undo toast: ink with paper text (it inverts in dark), above the tab bar, and above the Save bar on
    Add (--toast-lift). A 3 px line runs down over 8 seconds and stops while held. */
 .toastzone { position: fixed; z-index: var(--z-toast); left: 0; bottom: 0; width: 0; height: 0; }
-.toast { position: fixed; left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); bottom: calc(var(--tabs-total) + 14px + var(--toast-lift, 0px)); display: flex; align-items: center; gap: var(--sp-3); padding: 12px 16px; border-radius: var(--r-pop); background: var(--toast-bg); color: var(--toast-ink); box-shadow: var(--elev-toast); overflow: hidden; animation: toast-in 220ms ease-out; --focus: var(--toast-link); }
-/* The toast renders outside .win, so the Add tab's lift is set on the root. */
-@media (max-width: 700px) { :root:has(.win.on-add) { --toast-lift: 76px; } }
+.toast { position: fixed; left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); bottom: calc(var(--tabs-total) + 14px); display: flex; align-items: center; gap: var(--sp-3); padding: 12px 16px; border-radius: var(--r-pop); background: var(--toast-bg); color: var(--toast-ink); box-shadow: var(--elev-toast); overflow: hidden; animation: toast-in 220ms ease-out; --focus: var(--toast-link); }
 @media (min-width: 701px) { .toast { left: var(--gutter); right: auto; width: 420px; max-width: calc(100vw - 2 * var(--gutter)); bottom: var(--gutter); } }
 .toast-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .toast-text b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -913,11 +925,11 @@ details { margin: var(--sp-2) 0; font-size: var(--fs-md); color: var(--sub); }
 @keyframes period-prev { from { opacity: 0; transform: translateX(-24px); } }
 .tabfade { animation: fade-in 150ms ease-out; }
 /* Press feedback: held controls dim (150 ms); our own feedback replaces the grey tap flash. */
-.btn, .choice, .pill, .seg button, .side > button, .nav button, .toggle, .chip button, .x, button.row, .cardhead, .swatch, .pick, .legend button, .gear, .again-chip, .pointer {
+.btn, .choice, .pill, .seg button, .side > button, .nav button, .toggle, .chip button, .x, button.row, .cardhead, .swatch, .pick, .legend button, .gear, .backbtn, .pointer {
   transition: opacity 150ms ease-out, background-color 150ms ease-out;
   -webkit-tap-highlight-color: transparent;
 }
-.btn:active:not(:disabled), .choice:active, .pill:active, .seg button:active, .side > button:active, .nav button:active, .toggle:active, .chip button:active, .x:active, .swatch:active, .pick:active, .gear:active, .pointer:active { opacity: 0.7; }
+.btn:active:not(:disabled), .choice:active, .pill:active, .seg button:active, .side > button:active, .nav button:active, .toggle:active, .chip button:active, .x:active, .swatch:active, .pick:active, .gear:active, .backbtn:active, .pointer:active { opacity: 0.7; }
 button.row:active:not(:disabled), .cardhead:active, .legend button:active { opacity: 0.55; }
 /* Reduce Motion: every slide, draw and turn becomes a fade or nothing; the segmented key jumps; the
    toast's line is a full, still bar (the toast still times out); the spinner pulses. */
@@ -938,7 +950,7 @@ button.row:active:not(:disabled), .cardhead:active, .legend button:active { opac
    it inside, since they fill their section. */
 .seg button:focus-visible, .toggle:focus-visible, .x:focus-visible, .who:focus-visible, .btn:focus-visible,
 button.link:focus-visible, .chip button:focus-visible, .sheet .close:focus-visible, .pill:focus-visible, .filebtn:focus-within,
-.gear:focus-visible, .pick:focus-visible, .legend button:focus-visible, .nav button:focus-visible, .again-chip:focus-visible, .pointer:focus-visible, .golink:focus-visible {
+.gear:focus-visible, .pick:focus-visible, .legend button:focus-visible, .nav button:focus-visible, .pointer:focus-visible, .golink:focus-visible {
   outline: var(--ring); outline-offset: 2px;
 }
 .row:focus-visible { outline: var(--ring); outline-offset: -2px; border-radius: 6px; }
@@ -948,8 +960,8 @@ button.link:focus-visible, .chip button:focus-visible, .sheet .close:focus-visib
   .lattice .now { outline: 2px solid; }
   /* The picked segment, chip and switch say so with a fill, which this mode replaces: use the system's highlight. */
   .seg.thumbed::before { display: none; }
-  .seg button.on, .seg.thumbed button.on, .pick.on, .again-chip.on, .toggle.on { background: Highlight; }
-  .seg button.on, .pick.on, .again-chip.on { color: HighlightText; }
+  .seg button.on, .seg.thumbed button.on, .pick.on, .ap-cat.on, .total.on, .toggle.on { background: Highlight; }
+  .seg button.on, .pick.on, .ap-cat.on, .total.on { color: HighlightText; }
   .btn { border: 1px solid ButtonText; }
   .btn:disabled { border-color: GrayText; }
   .pill i { forced-color-adjust: none; }
@@ -983,14 +995,8 @@ button.link:focus-visible, .chip button:focus-visible, .sheet .close:focus-visib
 .skiplink { position: absolute; left: 12px; top: -80px; z-index: calc(var(--z-bar) + 1); padding: 10px 14px; border-radius: 8px; background: var(--surface); color: var(--ink); font: 600 var(--fs-base) var(--font); box-shadow: 0 0 0 1px var(--line-strong); }
 .skiplink:focus { top: 12px; outline: var(--ring); outline-offset: 2px; }
 .dockfoot { padding: var(--sp-3) 0 var(--sp-2); }
-/* Wide screens: the Ledger is a list with its edit sheet docked beside it, and Add reads in two columns. */
-@media (min-width: 1200px) {
-  main[data-tab="Ledger"], main[data-tab="Add"] { --col: var(--content-max); }
-  .addcard, .addcard.glasscard { max-width: 1120px; }
-  .addcard .form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--sp-8); align-items: start; }
-  .addcard .addkind .seg { max-width: 420px; }
-  .addcard .firstrun, .firstrun { max-width: 1120px; }
-}
+/* Wide screens: the Ledger is a list with its edit sheet docked beside it. */
+@media (min-width: 1200px) { main[data-tab="Ledger"] { --col: var(--content-max); } }
 .ledger2 { display: grid; grid-template-columns: minmax(420px, 44%) minmax(0, 1fr); }
 .lpane { min-width: 0; padding-right: var(--sp-6); }
 .dpane { position: sticky; top: calc(72px + var(--sp-3)); align-self: start; max-height: calc(100vh - 72px - var(--sp-5)); overflow-y: auto; border-left: 1px solid var(--line); padding: 0 0 var(--sp-5) var(--sp-6); }
@@ -1089,3 +1095,72 @@ button.link:focus-visible, .chip button:focus-visible, .sheet .close:focus-visib
   .golink { position: relative; }
 }
 .tag.warn { margin: 0; }
+
+
+/* ---------- V3 shared pieces ---------- */
+/* List rows (ui/ListRow.tsx). */
+.li { box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: var(--sp-3); min-height: 52px; padding: 6px 0; border: 0; border-bottom: 1px solid var(--line); background: none; font: 400 calc(17px * var(--ts)) var(--font); color: var(--ink); text-align: left; }
+button.li { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button.li:active { opacity: 0.55; }
+button.li:focus-visible { outline: var(--ring); outline-offset: -2px; }
+.li-main { flex: 1; min-width: 0; }
+.li-title { display: block; overflow-wrap: anywhere; }
+.li-sub { display: flex; align-items: center; gap: 6px; font-size: calc(13px * var(--ts)); color: var(--sub); }
+.li-value { font: 400 calc(17px * var(--ts)) var(--fig); text-align: right; white-space: nowrap; }
+.li-value small { display: block; font: 400 calc(13px * var(--ts)) var(--font); color: var(--sub); }
+.li-chev { display: inline-flex; flex: none; }
+/* Totals (ui/Totals.tsx). */
+.totals { display: flex; gap: 6px; }
+.total { all: unset; box-sizing: border-box; flex: 1; min-width: 0; border-radius: 12px; background: var(--fill); padding: 8px 6px 9px; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.total.wide { flex: 1.25; }
+.total small { display: block; font-size: calc(13px * var(--ts)); color: var(--sub); white-space: nowrap; }
+.total b { font: 400 calc(20px * var(--ts)) var(--fig); white-space: nowrap; }
+.total.on { background: var(--ink); color: var(--surface); }
+.total.on small { color: var(--toast-sub); }
+.total:focus-visible { outline: var(--ring); outline-offset: 2px; }
+/* Menu (ui/Menu.tsx): a short list under its button. */
+.menubox { position: relative; }
+.menubtn { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 4px; min-height: var(--hit); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.menubtn:focus-visible { outline: var(--ring); outline-offset: 2px; border-radius: 6px; }
+.scrim.menuscrim { background: rgba(11, 12, 15, 0.14); padding: 0; z-index: var(--z-toast); }
+.menu { position: absolute; left: 0; top: calc(100% + 2px); z-index: var(--z-scrim); width: 200px; padding: 4px 16px; border-radius: 12px; background: var(--menu); box-shadow: var(--elev-pop); }
+.menu button { all: unset; box-sizing: border-box; display: flex; align-items: center; width: 100%; height: 48px; border-bottom: 1px solid var(--line); font: 400 calc(17px * var(--ts)) var(--font); color: var(--ink); cursor: pointer; }
+.menu button:last-child { border-bottom: 0; }
+.menu button[aria-checked="true"] { font-weight: 600; }
+.menu button:focus-visible { outline: var(--ring); outline-offset: -2px; border-radius: 6px; }
+/* Number keys (ui/NumberPad.tsx): four rows that shrink on short screens but never below 44 px. */
+.numpad { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, minmax(0, 1fr)); flex: 0 1 272px; min-height: 176px; margin-top: 4px; }
+.numpad button { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; min-width: var(--hit); min-height: var(--hit); border-radius: 12px; font: 400 calc(30px * var(--hero-scale)) var(--fig); color: var(--ink); cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.numpad button:active { background: var(--fill); }
+.numpad button:focus-visible { outline: var(--ring); outline-offset: -2px; }
+.numpad .icon { width: 28px; height: 28px; }
+/* Back is a round button, as drawn. */
+.backbtn { background: var(--fill); margin-left: 0; }
+
+/* Rules for every screen. */
+/* A pick-list in a row has no line of its own, only the row line. */
+.field select, .ap-row select, .field select:focus, .ap-row select:focus { border-bottom: 0; }
+/* A typed field in a row has a short line that turns blue on focus, with no box. The line shows where focus is. */
+.field input:not([type="date"]):not([type="checkbox"]):not([type="radio"]) { min-width: 96px; }
+.ap-row input:not([type="date"]):not([type="checkbox"]):not([type="radio"]) { min-width: 96px; }
+/* The long :not() chain outranks the area files, which load after this one and draw their own grey lines. */
+input:not([type="date"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus-visible { outline: none; border-bottom: 2px solid var(--accent); }
+@media (forced-colors: active) { input:not([type="date"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus-visible { outline: 2px solid; } }
+/* A pick-list or date shows its ring to keyboard users only, not after a tap. */
+.pickt:focus-within { outline: none; }
+.pickt:has(input:focus-visible, select:focus-visible) { outline: var(--ring); outline-offset: -1px; border-radius: 6px; }
+/* Switches: 48 by 30, solid grey, white knob, blue when on. */
+.toggle { height: 30px; border: 0; background: var(--edge); }
+.toggle i, .toggle.on i { top: 3px; left: 3px; width: 24px; height: 24px; background: #fff; }
+.toggle.on { background: var(--accent); }
+.toggle.on i { transform: translateX(18px); }
+.toggle:focus-visible { outline: var(--ring); outline-offset: 2px; }
+/* Computer: big numbers are 72 px. */
+@media (min-width: 1200px) {
+  :root { --fig-hero: calc(72px * var(--hero-scale)); }
+  .hero .big { font-size: calc(72px * var(--hero-scale)); }
+}
+/* Computer: every page runs edge to edge with the top bar, 56 px each side. The id outranks the area files. */
+@media (min-width: 1200px) {
+  .win main#room[data-tab] { --col: 100%; }
+}

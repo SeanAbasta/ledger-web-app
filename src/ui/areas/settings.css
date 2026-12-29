@@ -1,0 +1,117 @@
+/* Settings. Drawings: settings*, account-remove, account-restore, fix-removed, categories-edit, name-*,
+   connect-github, import, desk-settings. */
+
+/* The drawings have no gear here, and on phones no tab bar: Back is the way out. */
+main[data-tab="Settings"] .headgear { display: none; }
+main[data-tab="Settings"] { --col: 560px; }
+@media (max-width: 700px) {
+  .win:has(> main[data-tab="Settings"]) > .side { display: none; }
+  .win > main[data-tab="Settings"] > .body { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+  .win:has(> main[data-tab="Settings"]) > .toastzone .toast { bottom: calc(14px + env(safe-area-inset-bottom)); }
+}
+.win > main[data-tab="Settings"] > .body { padding-top: 0; }
+
+.setcol, .setlist, .setside { display: flex; flex-direction: column; min-width: 0; }
+@media (min-width: 900px) {
+  main[data-tab="Settings"] { --col: var(--content-max); }
+  .setwide { display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 64px; align-items: start; }
+  .setpane { display: flex; flex-direction: column; min-width: 0; }
+  /* Both pane titles sit level, so the header's own gives way to one above the list. The tabs lead out. */
+  main[data-tab="Settings"] > .bar { display: none; }
+  .win > main[data-tab="Settings"] > .body { padding-top: 24px; }
+}
+.settitle { display: flex; align-items: center; gap: 8px; min-height: 52px; font: 400 calc(30px * var(--ts))/1.1 var(--fig); margin: 0 0 8px; }
+
+/* The health box. */
+.setmsg { border-radius: 12px; background: var(--fill); padding: 12px 14px; font-size: calc(15px * var(--ts)); margin: 2px 0 12px; }
+.setmsg.warn { background: var(--warn-box); }
+.setmsg b { display: block; font-size: calc(17px * var(--ts)); font-weight: 600; }
+.setmsg span { display: block; }
+.setacts { display: flex; gap: 8px; margin-top: 12px; }
+.setacts .sbtn { flex: 1; }
+
+/* Buttons. */
+.sbtn { all: unset; box-sizing: border-box; display: inline-flex; flex: none; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--ink); font-weight: 600; font-size: calc(15px * var(--ts)); text-align: center; cursor: pointer; }
+.sbtn.fill { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.sbtn.red { color: var(--err); box-shadow: inset 0 0 0 1.5px var(--err); }
+.sbtn.big { display: flex; width: 100%; min-height: 52px; border-radius: 14px; font-size: var(--fs-base); margin: 8px 0; }
+.sbtn:disabled { background: var(--fill); color: var(--mute); box-shadow: none; cursor: default; }
+.sbtn:focus-visible, .setrow:focus-visible, .setcat:focus-visible, .setswatch:focus-visible { outline: var(--ring); outline-offset: 2px; }
+
+/* Rows that open something, and field rows. */
+.setrow { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.setrow .m, .setf .m { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.setrow small, .setf small { display: block; color: var(--sub); font-size: calc(13px * var(--ts)); }
+.setrow .a { font: 400 calc(17px * var(--ts)) var(--fig); white-space: nowrap; }
+.setrow .icon { width: 16px; height: 16px; flex: none; }
+.setrow.add { color: var(--accent-ink); font-weight: 600; }
+.setrow.off { color: var(--err); }
+.setrow:disabled, .setrow.off-now { opacity: 0.5; cursor: default; }
+.setrow.file { position: relative; }
+.setrow.file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.setrow.file:focus-within { outline: var(--ring); outline-offset: -2px; }
+.setface { width: 36px; height: 24px; border-radius: 5px; flex: none; background: var(--face); }
+.setf { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.setf .v { text-align: right; overflow-wrap: anywhere; min-width: 0; }
+.setf select { border: 0; background: var(--select-chev) right center / 14px no-repeat; padding: 0 20px 0 0; text-align: right; text-align-last: right; max-width: 60%; min-height: 44px; }
+.setf select:focus { border-bottom: 0; }
+.setf input:not([type="date"]):not([type="file"]) { width: 100px; flex: none; max-width: 70%; min-width: 96px; text-align: right; border: 0; border-bottom: 1.5px solid var(--edge); border-radius: 0; background: transparent; padding: 2px 0; font: 400 calc(20px * var(--ts)) var(--fig); }
+.setf input.text:not([type="date"]) { flex: 0 1 auto; width: 55%; font: 400 calc(17px * var(--ts)) var(--font); }
+.setf .savedtick { margin-left: 8px; }
+/* Field rules: a short line that turns blue on focus, no box. */
+.setf input:focus { outline: none; box-shadow: none; }
+.setf input:focus, .setf input:focus-visible { border-bottom: 2px solid var(--accent); }
+.seth { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 600 calc(17px * var(--ts)) var(--font); margin: 0; padding: 14px 0 4px; }
+.seth span { font-weight: 400; font-size: calc(15px * var(--ts)); color: var(--sub); }
+.seth .link { min-height: 44px; margin: -12px 0; }
+.setintro { margin: 0 0 8px; font-size: calc(15px * var(--ts)); }
+.setlab { display: block; font-size: calc(15px * var(--ts)); color: var(--sub); padding: 16px 0 4px; }
+.setcol .seg, .setpane .seg { display: flex; width: 100%; }
+.setcol .seg button, .setpane .seg button { flex: 1; }
+.setsample { display: flex; justify-content: space-between; margin: 0; padding: 14px 0; }
+.setfoot { padding-top: 32px; }
+.setfoot .sbtn.red { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--err) 40%, transparent); }
+.setf .m.nowrap { flex: none; }
+.setf .m.nowrap + .v { margin-left: auto; }
+.setf .v.cut { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.setsheet p.setnote { font-size: calc(13px * var(--ts)); color: var(--sub); margin: 4px 0 0; }
+/* Phones: the page's main button sits at the foot. */
+@media (max-width: 700px) {
+  .win > main[data-tab="Settings"] { display: flex; flex-direction: column; }
+  main[data-tab="Settings"] > * { flex-shrink: 0; }
+  .win > main[data-tab="Settings"] > .body { display: flex; flex-direction: column; flex: 1 0 auto; }
+  .win > main[data-tab="Settings"] > .body > .setcol { flex: 1 0 auto; width: 100%; }
+  /* A fieldset does not pass its height on, so it steps out of the layout here; its lock still holds. */
+  .setcol > fieldset { display: contents; }
+  .setcol > fieldset:disabled > * { opacity: 0.55; }
+  .setcol .setform { display: flex; flex-direction: column; flex: 1 0 auto; }
+  .setcol .setform > * { flex-shrink: 0; }
+  .setcol .setfoot { margin-top: auto; }
+}
+.setfoot .sbtn { display: flex; width: 100%; }
+.setswatches { display: flex; justify-content: space-between; gap: 2px; padding: 0; }
+.setswatch { all: unset; box-sizing: border-box; flex: 0 1 44px; min-width: 0; aspect-ratio: 1; border-radius: 50%; background: var(--face); background-clip: content-box; padding: 6px; cursor: pointer; }
+.setswatch.on { box-shadow: inset 0 0 0 2px var(--ink); }
+.setcats { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; }
+.setcat { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 22px; background: var(--fill); font-size: calc(15px * var(--ts)); }
+button.setcat { cursor: pointer; }
+.setcat .icon { width: 12px; height: 12px; }
+.setcat.add { color: var(--accent-ink); font-weight: 600; }
+
+/* The small sheets. */
+.scrim .sheet:has(.setsheet) .close { display: none; }
+@media (min-width: 701px) { .scrim .sheet:has(.setsheet) { width: 440px; } }
+.setsheet-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; }
+.setsheet-head h3 { margin: 0; font-size: calc(30px * var(--ts)); font-weight: 400; }
+.setsheet-head .link { min-height: 44px; }
+.setsheet p { margin: 0 0 8px; }
+.setname { display: flex; align-items: center; border-bottom: 2px solid var(--accent); min-height: 52px; }
+.setname span { width: 92px; color: var(--mute); }
+.setname input, .setname input:focus, .setname input:focus-visible { flex: 1; min-width: 0; border: 0 !important; border-radius: 0; background: transparent; padding: 0; outline: none; }
+.setnamehelp { margin: 8px 0 0; font-size: calc(13px * var(--ts)); color: var(--sub); }
+/* Narrowest phones: a long choice moves under its label instead of being clipped. */
+@media (max-width: 340px) {
+  .setf:has(> select) { flex-wrap: wrap; row-gap: 0; }
+  .setf:has(> select) > .m { flex: 1 1 7em; }
+  .setf > select { max-width: 100%; margin-left: auto; }
+}

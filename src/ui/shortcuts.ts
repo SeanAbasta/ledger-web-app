@@ -49,7 +49,7 @@ export function useShortcuts(on: (s: Shortcut, e: KeyboardEvent) => void) {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       const typing = !!el && (el.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName));
-      const s = shortcutFor({ key: e.key, metaKey: e.metaKey, ctrlKey: e.ctrlKey, altKey: e.altKey, repeat: e.repeat, typing, sheetOpen: !!document.querySelector(".scrim") }, loadShortcutsOn());
+      const s = shortcutFor({ key: e.key, metaKey: e.metaKey, ctrlKey: e.ctrlKey, altKey: e.altKey, repeat: e.repeat, typing, sheetOpen: !!document.querySelector(".scrim, .synccover") }, loadShortcutsOn());
       if (s) fn.current(s, e);
     };
     window.addEventListener("keydown", onKey);

@@ -2,6 +2,15 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import "./ui/tokens.css";
+// One file per area, so work on one screen never edits another's.
+import "./ui/areas/add.css";
+import "./ui/areas/ledger.css";
+import "./ui/areas/overview.css";
+import "./ui/areas/cards.css";
+import "./ui/areas/people.css";
+import "./ui/areas/travel.css";
+import "./ui/areas/settings.css";
+import "./ui/areas/sync.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
