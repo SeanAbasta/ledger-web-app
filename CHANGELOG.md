@@ -1,6 +1,6 @@
 # Changelog
 
-What changed in each version, newest first. To get a new version into your own copy, see "Keeping your copy up to date" in the [README](README.md). Updates only replace the app's code. They never change your data repo or your browser's copy.
+What changed in each version, newest first. To get a new version into your own copy, see [Keeping your copy up to date](docs/setup.md#keeping-your-copy-up-to-date). Updates only replace the app's code. They never change your data repo or your browser's copy.
 
 ## V3.0.0 (2026-12-29)
 
