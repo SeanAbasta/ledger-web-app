@@ -1,0 +1,233 @@
+/* Add: styles for this area only. Shared styles are in ../tokens.css. Sizes follow the drawings add-*, split*, repeat. */
+
+/* The screen fills the space between header and tab bar, so nothing on it moves while typing. */
+.win.on-add main { --col: 460px; display: flex; flex-direction: column; }
+.win.on-add .body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: 0; }
+.addlock { display: contents; }
+.addcol { display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; max-width: 460px; margin: 0 auto; }
+.addlock:disabled .addcol { opacity: 0.55; }
+@media (max-width: 700px) {
+  .win.on-add main { flex: none; height: calc(100dvh - var(--tabs-total)); }
+  .win.on-add .bar { flex: none; }
+  .kb-open .win.on-add main { height: calc(100dvh - var(--kb, 0px)); }
+  .win.on-add .body { padding-bottom: 0; }
+}
+@media (min-width: 1200px) {
+  .win.on-add main { --col: 1340px; }
+  .win.on-add .addcol { margin: 0; }
+  .win.on-add .body { flex-direction: row; gap: 64px; max-width: none; }
+  .win.on-add .bar .baracts { display: none; }
+  /* The list beside Add starts level with the title ("Expense"): up by the title's height and the gap under it. */
+  .win.on-add:not(:has(.banner)) .lg-aside { margin-top: calc(-1 * (var(--hit) + var(--sp-5))); position: relative; }
+}
+
+.addpad { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+.addpad > * { flex-shrink: 0; }
+.addpad > .numpad { flex-shrink: 1; }
+/* The keys sit directly above Save for every kind of entry; spare height goes above them. When a row is added,
+   the keys shrink (never below 44 px) so the amount stays where it is. */
+.addpad > .numpad { margin-top: auto; flex: 0 1 272px; }
+@media (max-width: 700px) and (max-height: 700px) { .addpad > .numpad { flex-basis: 208px; } }
+.addpad:not(.typing) > .numpad + .ap-save { margin-top: 0; }
+.addpad.typing .numpad { display: none; }
+
+/* The amount. */
+.ap-amt { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: calc(128px * var(--hero-scale)); }
+.addpad > .ap-amt.lined { min-height: 96px; }
+.addpad.paneled > .ap-amt { flex: none; height: auto; min-height: 96px; }
+.ap-figbox { flex: 1; min-width: 0; }
+.ap-figline { white-space: nowrap; }
+.ap-figure, .ap-input { font: 300 calc(76px * var(--hero-scale))/1 var(--fig); letter-spacing: -0.01em; color: var(--ink); }
+.ap-figure.zero { color: var(--edge); }
+.ap-figure.long, .ap-input.long { font-size: calc(58px * var(--hero-scale)); }
+.ap-figure.xlong, .ap-input.xlong { font-size: calc(42px * var(--hero-scale)); }
+.addpad .ap-input { width: 100%; border: 0; padding: 0; min-height: 0; }
+.addpad .ap-input:focus { border: 0; }
+.addpad .ap-input:focus-visible { outline-offset: 0; }
+.ap-cursor { display: inline-block; width: 2px; height: 0.82em; margin-left: 3px; vertical-align: -0.08em; background: var(--accent); }
+.ap-figline .ap-cursor { font-size: calc(76px * var(--hero-scale)); }
+.ap-cur { display: inline-flex; align-items: center; gap: 4px; height: var(--hit); flex: none; color: var(--sub); font-size: calc(17px * var(--ts)); }
+.ap-rate { display: flex; align-items: center; gap: 8px; height: 32px; font-size: calc(15px * var(--ts)); white-space: nowrap; }
+.ap-conv, .ap-rate > span { color: var(--sub); }
+.ap-rate .ap-ratefig { font: 400 calc(20px * var(--ts)) var(--fig); min-width: 72px; min-height: 28px; max-width: 120px; padding: 0 4px; border: 0; border-bottom: 2px solid var(--accent); }
+.ap-ratefig .ap-cursor { height: 18px; vertical-align: -3px; }
+
+/* The name. */
+.addpad .ap-name { flex: none; width: 100%; height: 52px; padding: 0; border: 0; border-bottom: 1px solid var(--line); font-size: calc(17px * var(--ts)); }
+.addpad .ap-name:focus { border-bottom: 2px solid var(--accent); }
+.addpad .ap-name:focus-visible { outline: none; }
+.ap-name::placeholder { color: var(--sub); }
+
+.ap-link { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; min-width: var(--hit); min-height: var(--hit); color: var(--accent-ink); font-weight: 600; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.ap-rate .ap-link { min-height: 32px; position: relative; }
+.ap-rate .ap-link::before { content: ""; position: absolute; left: 0; right: 0; top: -6px; bottom: -6px; }
+.ap-link:focus-visible { outline: var(--ring); outline-offset: 2px; border-radius: 6px; }
+
+/* Again keeps its height when it is empty. */
+.ap-again { display: flex; align-items: center; gap: 20px; height: 44px; margin-right: calc(-1 * var(--gutter)); overflow-x: auto; scrollbar-width: none; font-size: calc(15px * var(--ts)); color: var(--sub); white-space: nowrap; }
+.ap-again > * { flex: none; }
+
+/* Categories: one row, then More opens the whole list in place. */
+.ap-cats { display: flex; align-items: center; gap: 4px; min-height: 52px; }
+.ap-catlist { display: flex; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 4px 0; }
+.ap-cats.all .ap-catlist { flex-wrap: wrap; }
+.ap-cat { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; flex: none; height: var(--hit); min-width: var(--hit); padding: 0 12px; border-radius: 22px; background: var(--fill); font: 400 calc(15px * var(--ts)) var(--font); color: var(--ink); cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.ap-cat[hidden] { display: none; }
+.ap-cat.on { background: var(--ink); color: var(--surface); }
+.ap-cat.more { color: var(--accent-ink); font-weight: 600; }
+.ap-cat:focus-visible { outline: var(--ring); outline-offset: -2px; }
+.ap-catwrap { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; }
+
+/* Account, date, and the way into Split or repeat. */
+.ap-second { display: flex; align-items: center; gap: 20px; min-height: 44px; font-size: calc(15px * var(--ts)); color: var(--sub); white-space: nowrap; }
+.ap-second .pickt-word { max-width: 34vw; }
+.ap-second .end { margin-left: auto; min-width: 0; justify-content: flex-end; overflow: hidden; text-overflow: ellipsis; display: block; line-height: 44px; }
+.pickt { position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: var(--hit); min-width: 0; }
+.pickt-word { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pickt .icon.glyph { width: 16px; height: 16px; }
+.pickt select, .pickt input { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; opacity: 0; border: 0; padding: 0; font-size: 16px; cursor: pointer; }
+.pickt input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.pickt.missing .pickt-word, .pickt.missing .icon { color: var(--err); font-weight: 600; }
+
+/* Rows: From and To, Bill on next statement, and the split and repeat fields. */
+.ap-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--line); }
+.ap-row.last { border-bottom: 0; }
+.ap-row small { display: block; font-size: calc(13px * var(--ts)); color: var(--sub); }
+.ap-row b { font: 400 calc(17px * var(--ts)) var(--fig); }
+.ap-row input { width: 112px; max-width: 50%; text-align: right; font: 400 calc(20px * var(--ts)) var(--fig); border-bottom: 1.5px solid var(--edge); }
+.ap-row input[type="date"] { width: auto; font: 400 calc(16px * var(--ts)) var(--font); }
+
+/* Split and Repeat, in place of the number keys. */
+.ap-panel { display: flex; flex-direction: column; }
+.ap-tabs { display: flex; align-items: center; gap: 8px; padding-top: 4px; }
+.ap-tabs .seg { flex: 1; }
+.ap-tabs .ap-link { justify-content: flex-end; padding-left: 8px; }
+.ap-panel .seg button { flex: 1 1 0; }
+.ap-panel > .seg { display: flex; }
+.ap-lab { padding: 8px 0 4px; font-size: calc(15px * var(--ts)); color: var(--sub); }
+.ap-panel .picks { gap: 8px; }
+.ap-panel .pick { min-height: var(--hit); padding: 0 14px; }
+.ap-panel .addpick { margin-top: 8px; }
+.ap-panel .addpick input { flex: 1; }
+.ap-result p { margin: 0; padding-top: 10px; font-weight: 600; }
+.ap-result .err { font-weight: 600; margin: 0; }
+
+/* Save, always in reach. */
+.ap-save { position: sticky; bottom: 0; z-index: 1; margin-top: auto; padding: 8px 0; background: var(--surface); }
+.ap-save .err { margin: 0 0 6px; }
+.ap-savebtn { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; border-radius: 12px; background: var(--accent); color: var(--on-accent); font: 600 calc(17px * var(--ts)) var(--font); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ap-savebtn.off { background: var(--fill); color: var(--sub); }
+.ap-savebtn:disabled { cursor: default; }
+.ap-savebtn:active:not(:disabled) { opacity: 0.7; }
+.ap-savebtn:focus-visible { outline: var(--ring); outline-offset: 2px; }
+
+/* Getting started. */
+.addcol .firstrun { flex: none; max-width: none; margin: 0 0 4px; padding: 10px 14px; border: 0; border-radius: 12px; background: var(--fill); }
+.addcol .checklist { gap: 0; margin-top: 2px; }
+.addcol .checklist li { min-height: 40px; gap: 10px; }
+.addcol .checklist .tick { width: 22px; height: 22px; }
+.addtrip { padding-bottom: var(--sp-5); overflow-y: auto; }
+.addtitle { display: flex; align-items: center; min-width: 0; }
+.addtitle .menubtn { font: 400 calc(30px * var(--ts))/1.1 var(--fig); letter-spacing: -0.01em; }
+.addtitle .icon.glyph { width: 24px; height: 24px; }
+
+/* Short phones (drawing add-small). */
+@media (max-width: 700px) and (max-height: 700px) {
+  .ap-amt { height: calc(68px * var(--hero-scale)); }
+  .ap-figure, .ap-figline .ap-cursor, .ap-input { font-size: calc(52px * var(--hero-scale)); }
+  .ap-figure.long, .ap-input.long { font-size: calc(44px * var(--hero-scale)); }
+  .ap-figure.xlong, .ap-input.xlong { font-size: calc(34px * var(--hero-scale)); }
+  .addpad .ap-name { height: 40px; }
+  .ap-again { height: 36px; }
+  .ap-cats { min-height: 46px; }
+  .numpad button { font-size: 24px; }
+  .ap-save { padding: 4px 0; }
+  .ap-savebtn { min-height: 46px; }
+}
+
+/* A short phone with the offline or sync message up: everything tightens so the four rows of keys (44 px at the
+   least) stay above Save. Save no longer floats, so where they still cannot all fit it covers no key: the
+   page scrolls to it. */
+@media (max-width: 700px) and (max-height: 700px) {
+  .win.on-add main:has(> .syncbanner) > .bar { min-height: 44px; height: 44px; padding-top: 0; padding-bottom: 0; }
+  .win.on-add main > .syncbanner { padding: 6px 12px; margin-bottom: 0; line-height: 1.25; }
+  .win.on-add main > .syncbanner .syncbanner-acts { margin-top: 4px; }
+  .syncbanner + .body .ap-amt { height: calc(50px * var(--hero-scale)); }
+  .syncbanner + .body .addpad .ap-name { height: 36px; }
+  .syncbanner + .body .ap-again { height: 32px; }
+  .syncbanner + .body .ap-cats { min-height: 44px; }
+  .syncbanner + .body .ap-catlist { padding: 0; }
+  .syncbanner + .body .addpad > .numpad { margin-top: auto; }
+  .syncbanner + .body .ap-save { position: static; padding: 0; }
+  .syncbanner + .body .ap-savebtn { min-height: 44px; }
+}
+
+/* The saved bar takes Save's place while the form is blank; once the next amount is typed it moves to the
+   top, so Save is back and Undo stays for its full time. */
+@media (max-width: 700px) {
+  :root:has(.addpad) .toast { left: 16px; right: 16px; }
+  :root:has(.addpad.blank) .toast { bottom: calc(var(--tabs-total) + 8px); min-height: 56px; padding: 4px 16px; }
+  :root:has(.addpad:not(.blank)) .toast { top: calc(env(safe-area-inset-top) + 4px); bottom: auto; min-height: 56px; padding: 4px 16px; }
+  .kb-open:has(.addpad) .toast { top: calc(env(safe-area-inset-top) + 4px); bottom: auto; }
+}
+
+/* Type sizes as drawn. */
+.addpad { font-size: calc(17px * var(--ts)); }
+@media (max-width: 400px) { .ap-cat { padding: 0 11px; } }
+/* Computers have no number keys, so Save follows the fields (drawing desk-add). */
+@media (min-width: 701px) and (hover: hover) and (pointer: fine) { .ap-save { margin-top: 8px; } }
+/* The saved bar as drawn: no underline on Undo, no countdown line. */
+@media (max-width: 700px) {
+  :root:has(.addpad) .toast-undo { text-decoration: none; }
+  :root:has(.addpad) .toast-line { display: none; }
+}
+/* At large text sizes the account line wraps instead of cutting words off. */
+.ap-second { flex-wrap: wrap; row-gap: 0; }
+.ap-second .pickt { flex: none; }
+.ap-second .pickt-word { max-width: 55vw; }
+@media (min-width: 1200px) {
+  .addpad .ap-input { font-size: calc(72px * var(--hero-scale)); }
+  .addpad .ap-input.long { font-size: calc(58px * var(--hero-scale)); }
+  .addpad .ap-input.xlong { font-size: calc(42px * var(--hero-scale)); }
+}
+/* On computers the amount is a text box: an underline shows focus, not a box round it. */
+.addpad .ap-input:focus-visible { outline: none; border-bottom: 2px solid var(--accent); }
+/* A first run has nothing to offer under "Again", so the card takes that row (drawing add-first). */
+.addcol:has(> .firstrun) .ap-again:empty { display: none; }
+
+/* Short phones, so that no number key sits behind Save: the first-run list runs along the line and the rows
+   close up. */
+@media (max-width: 700px) and (max-height: 700px) {
+  .addcol .firstrun { padding: 4px 12px; }
+  .addcol .checklist { display: flex; flex-wrap: wrap; column-gap: 14px; margin-top: 0; }
+  .addcol .checklist li { min-height: 32px; gap: 6px; }
+  .addcol .checklist .tick { width: 16px; height: 16px; }
+  .addcol:has(> .firstrun) .ap-amt { height: calc(56px * var(--hero-scale)); }
+  .addcol:has(> .firstrun) .ap-cats { min-height: 44px; }
+  .addcol:has(> .firstrun) .ap-catlist { padding: 0; }
+  .addcol:has(> .firstrun) .ap-save { padding: 0; }
+}
+/* The smallest phones. Where the keys still cannot all fit, Save stops floating: it covers no key and the
+   form scrolls to it. */
+@media (max-width: 700px) and (max-height: 600px) {
+  .ap-amt { height: calc(44px * var(--hero-scale)); }
+  .ap-figure, .ap-figline .ap-cursor, .ap-input { font-size: calc(42px * var(--hero-scale)); }
+  .addpad > .numpad { margin-top: auto; }
+  .ap-again { height: 32px; }
+  .ap-cats { min-height: 44px; }
+  .ap-catlist { padding: 0; }
+  .ap-second { column-gap: 6px; }
+  .ap-second .pickt-word { max-width: 30vw; }
+  .ap-save { position: static; padding: 0; }
+  .ap-savebtn { min-height: 44px; }
+}
+/* A first run on a phone too short for the card and four rows of keys: Save stops floating, so it lies over
+   no key. */
+@media (max-width: 700px) and (max-height: 660px) {
+  .addcol:has(> .firstrun) .ap-save { position: static; }
+  .addcol:has(> .firstrun) .ap-amt { height: calc(44px * var(--hero-scale)); }
+  .addcol:has(> .firstrun) .ap-figure, .addcol:has(> .firstrun) .ap-figline .ap-cursor { font-size: calc(42px * var(--hero-scale)); }
+  .addcol:has(> .firstrun) .addpad .ap-name { height: 40px; min-height: 0; }
+  .addcol:has(> .firstrun) .numpad { margin-top: auto; }
+  .win.on-add main:has(.firstrun) > .bar { min-height: 44px; height: 44px; padding-top: 0; padding-bottom: 0; }
+}

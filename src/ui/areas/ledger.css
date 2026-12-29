@@ -1,0 +1,113 @@
+/* Ledger: styles for this area only. Sizes follow the drawings ledger-*, edit-*, refund and desk-ledger. */
+
+/* Today, This week, This month (the shared Totals row, sized as drawn). */
+.lg-list .totals, .lg-aside .totals, main[data-tab="Ledger"] .totals { display: flex; gap: 6px; }
+.total { all: unset; box-sizing: border-box; flex: 1; min-width: 0; min-height: var(--hit); padding: 8px 6px 9px; border-radius: 12px; background: var(--fill); text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.total.wide { flex: 1.25; }
+/* A long total (large text, big months) takes the room it needs, and a tile moves down before figures meet. */
+.lg-list .totals, .lg-aside .totals, main[data-tab="Ledger"] .totals { flex-wrap: wrap; }
+.total { min-width: max-content; }
+/* The month takes what the others leave and its figure steps down to fit (ui/Totals); with too little left
+   it moves to its own line. */
+.total.wide { min-width: 30%; }
+.total.wide b { width: max-content; margin: 0 auto; }
+.total small { display: block; font-size: calc(13px * var(--ts)); color: var(--sub); white-space: nowrap; }
+.total b { display: block; font: 400 calc(20px * var(--ts)) var(--fig); white-space: nowrap; }
+.total.on { background: var(--ink); color: var(--surface); }
+.total.on small { color: inherit; opacity: 0.75; }
+.total:focus-visible { outline: var(--ring); outline-offset: 2px; }
+
+/* The period and its arrows. */
+.lg-nav.nav { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; margin: 2px 0; }
+.lg-nav.nav button.lg-arrow { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: var(--fill); }
+.lg-nav.nav button.title { display: flex; justify-content: center; flex: 1; min-width: 0; font: 400 calc(24px * var(--ts))/1.2 var(--fig); text-align: center; }
+.lg-nav.nav button.lg-arrow .icon { width: 24px; height: 24px; }
+.lg-nav.nav button.lg-find { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; margin-left: auto; border-radius: 22px; background: var(--fill); font-size: calc(15px * var(--ts)); cursor: pointer; }
+.lg-nav.nav button.lg-find:focus-visible { outline: var(--ring); }
+
+/* Day headings and rows. */
+.lg-day { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0 8px; padding: 14px 0 4px; border-bottom: 1.5px solid var(--ink); }
+.lg-day b { font-size: calc(15px * var(--ts)); }
+.lg-day > span { margin-left: auto; font: 400 calc(17px * var(--ts)) var(--fig); white-space: nowrap; }
+.lg-day small { margin-right: 8px; font: 400 calc(13px * var(--ts)) var(--font); color: var(--sub); }
+.lg-day .in { color: var(--good-ink); }
+.lg-row { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px 0; border-bottom: 1px solid var(--line); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lg-row:focus-visible { outline: var(--ring); outline-offset: -2px; border-radius: 6px; }
+.lg-row:active { opacity: 0.55; }
+.lg-row.picked { background: var(--fill); box-shadow: -8px 0 0 var(--fill), 8px 0 0 var(--fill); }
+.lg-main { flex: 1; min-width: 0; }
+.lg-title { display: block; font-size: calc(17px * var(--ts)); line-height: 1.3; overflow-wrap: anywhere; }
+.lg-sub { display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; font-size: calc(13px * var(--ts)); color: var(--sub); }
+.lg-sub .dot { margin-right: 0; }
+.lg-sub .tag { margin-left: 2px; height: 18px; }
+.lg-amt { font: 400 calc(17px * var(--ts)) var(--fig); text-align: right; white-space: nowrap; }
+.lg-amt small { display: block; font: 400 calc(13px * var(--ts)) var(--font); color: var(--sub); }
+.lg-amt.in { color: var(--good-ink); }
+.lg-amt.later { color: var(--sub); }
+.lg-chev { display: inline-flex; flex: none; }
+.lg-chev .icon { width: 22px; height: 22px; }
+.lg-chev.down { transform: rotate(90deg); }
+.lg-laterlist { padding-left: 12px; }
+.lg-empty { padding: 24px 0; }
+.lg-empty h2 { margin: 0 0 16px; font: 400 calc(24px * var(--ts)) var(--fig); }
+.lg-empty p { margin: 0; color: var(--sub); }
+
+/* Search. */
+.lg-search .search:focus, .lg-search .search:focus-visible { outline: none; border-bottom-color: var(--accent); }
+.lg-searching.body { padding-top: max(8px, env(safe-area-inset-top)); }
+.lg-search { display: flex; align-items: center; gap: 20px; }
+.lg-search .search { flex: 1; min-width: 0; width: auto; height: 52px; padding: 0; border: 0; border-bottom: 2px solid var(--edge); border-radius: 0; background: none; font-size: calc(17px * var(--ts)); }
+.lg-pills { display: flex; gap: 6px; padding: 8px 0 2px; }
+.lg-pill.pickt { flex: 1; justify-content: center; height: 44px; padding: 0 12px; border-radius: 22px; background: var(--fill); font-size: calc(15px * var(--ts)); }
+.lg-every { margin-top: 4px; }
+.lg-tripline { margin: 0; padding: 6px 0 2px; }
+.lg-trippill { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--fill); font-size: calc(15px * var(--ts)); cursor: pointer; overflow-wrap: anywhere; }
+.lg-trippill .icon { width: 14px; height: 14px; flex: none; }
+.lg-trippill:focus-visible { outline: var(--ring); outline-offset: 2px; }
+
+/* Edit, on the whole screen (phones) or the left column (computers). */
+.lg-form { display: flex; flex-direction: column; font-size: calc(17px * var(--ts)); }
+.lg-amount { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 96px; }
+.lg-amount .ap-input { flex: 1; min-width: 0; width: 100%; border: 0; padding: 0; background: none; }
+.lg-amount .ap-input:focus-visible { outline: none; border-bottom: 2px solid var(--accent); }
+.lg-form .lg-name { width: 100%; height: 52px; padding: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; font-size: calc(17px * var(--ts)); }
+.lg-form .lg-name:focus { border-bottom: 2px solid var(--accent); outline: none; }
+.lg-form .lg-note { width: 60%; }
+.lg-form .ap-cats { margin-top: 4px; }
+.lg-field { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 4px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.lg-field:focus-visible { outline: var(--ring); outline-offset: -2px; }
+.lg-field small { display: block; font-size: calc(13px * var(--ts)); color: var(--sub); }
+.lg-fval { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font: 400 calc(18px * var(--ts)) var(--fig); text-align: right; }
+.lg-form .ap-panel { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.lg-form .ap-panel .seg { display: flex; }
+.lg-bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 0 8px; background: var(--surface); }
+.lg-bar .err { flex-basis: 100%; margin: 0; }
+.lg-bar .btn { flex: 1; }
+.lg-bar .btn[type="submit"] { flex: 1.7; }
+.lg-bar .btn.danger { color: var(--err); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--err) 40%, transparent); }
+@media (max-width: 700px) {
+  .lg-edit .lg-form { min-height: calc(100dvh - var(--tabs-total) - var(--bar-h) - env(safe-area-inset-top) - var(--sp-5)); }
+  .lg-edit .lg-bar { position: sticky; bottom: var(--tabs-total); margin-top: auto; z-index: 1; }
+}
+.lg-discard { position: sticky; top: var(--sticky-top); z-index: 2; }
+.lg-refund .ap-row input:not([type="date"]) { width: 130px; }
+.lg-refund .sheethead { margin-bottom: 4px; }
+.lg-refundsave { margin-top: 16px; }
+@media (min-width: 701px) { .scrim .sheet:has(.lg-refund) { width: 440px; } }
+
+/* Computers: the open item on the left, the list on the right (drawing desk-ledger). */
+@media (min-width: 1200px) {
+  .win main[data-tab="Ledger"] { --col: 1184px; }
+  main[data-tab="Ledger"] .bar:not(:has(.backbtn)) { display: none; }
+  .lg-desk { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 64px; align-items: start; }
+  .lg-pane { position: sticky; top: calc(72px + var(--sp-3)); max-height: calc(100vh - 72px - var(--sp-5)); overflow-y: auto; padding: 0 2px; }
+  .lg-h { margin: 0 0 4px; font: 400 calc(30px * var(--ts)) var(--fig); outline: none; }
+  .lg-list { min-width: 0; }
+  .lg-nav.nav button.title { flex: none; }
+  .lg-aside { flex: 1; min-width: 0; overflow-y: auto; scrollbar-width: none; padding: 0 2px 24px; }
+}
+.lg-form .lg-note { font: 400 calc(17px * var(--ts)) var(--font); text-align: right; }
+@media (min-width: 1200px) { .lg-amount .ap-input, .lg-amount .ap-input.long { font-size: calc(72px * var(--hero-scale)); } }
+
+/* The panel takes focus as it opens (ui/focusInto); it draws no ring of its own. */
+.lg-edit:focus { outline: none; }

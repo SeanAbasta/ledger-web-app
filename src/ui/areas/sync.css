@@ -1,0 +1,60 @@
+/* The message at the top of every screen, the opening cover and the two-versions question. Drawings:
+   offline*, sync-*, checking, conflict, desk-offline. */
+main:has(> .syncbanner) { display: flex; flex-direction: column; }
+main:has(> .syncbanner) > * { flex-shrink: 0; }
+.win.on-add main:has(> .syncbanner) > .body { flex-shrink: 1; }
+/* The drawings put the message above the title; the header renders it after. */
+.syncbanner { order: -1; box-sizing: border-box; width: calc(100% - 2 * var(--gutter)); max-width: var(--col); margin: calc(2px + env(safe-area-inset-top)) auto 6px; padding: 12px 14px; border-radius: 12px; background: var(--warn-box); color: var(--ink); font-size: calc(15px * var(--ts)); line-height: 1.4; }
+.syncbanner-text b { display: flex; align-items: center; gap: 8px; font-size: calc(17px * var(--ts)); font-weight: 600; }
+.syncbanner-text span { display: block; }
+.syncbanner-acts { display: flex; gap: 8px; margin-top: 10px; }
+.syncbanner-btn { all: unset; box-sizing: border-box; flex: 1; min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--ink); font-weight: 600; font-size: calc(15px * var(--ts)); text-align: center; cursor: pointer; }
+.syncbanner-btn.fill { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.syncbanner-btn.waiting { background: color-mix(in srgb, var(--warn-ink) 14%, var(--warn-box)); color: var(--warn-ink); box-shadow: none; cursor: default; }
+.syncbanner-btn:focus-visible { outline: var(--ring); outline-offset: 2px; }
+.syncbanner-spin { display: inline-block; flex: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: syncspin 800ms linear infinite; }
+@keyframes syncspin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .syncbanner-spin { animation: none; } }
+@media (min-width: 701px) {
+  .syncbanner { display: flex; align-items: center; gap: 8px; max-width: calc(100% - 2 * var(--gutter)); margin-top: 16px; }
+  .syncbanner-text { flex: 1; min-width: 0; }
+  .syncbanner-acts { margin-top: 0; }
+  .syncbanner-btn { flex: none; }
+}
+/* Add fits its screen; with the message up, the keys give way. */
+@media (max-width: 700px) { .win.on-add main > .syncbanner + .body { min-height: 0; } }
+
+/* Opening the app. */
+.synccover { position: fixed; inset: 0; z-index: var(--z-scrim); background: color-mix(in srgb, var(--surface) 72%, transparent); display: flex; justify-content: center; align-items: flex-start; padding: calc(52px + env(safe-area-inset-top)) 12px 12px; }
+.synccover:focus, .syncconflict .sheet:focus { outline: none; }
+.synccover p { display: flex; align-items: center; gap: 12px; margin: 0; width: min(420px, 100%); padding: 14px 16px; border-radius: 14px; background: var(--toast-bg); color: var(--toast-ink); box-shadow: var(--elev-toast); }
+
+.syncconflict .sheet { width: 440px; }
+.syncconflict h3 { font: 400 calc(30px * var(--ts))/1.15 var(--fig); margin: 0 0 8px; }
+.syncconflict p { margin: 0 0 8px; }
+.syncconflict .btn.wide { width: 100%; min-height: 52px; margin-top: 8px; }
+.syncconflict .hint { text-align: center; font-size: calc(15px * var(--ts)); padding: 6px 0 4px; }
+.syncrow { all: unset; box-sizing: border-box; display: flex; justify-content: space-between; gap: 12px; align-items: center; width: 100%; min-height: 52px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.syncrow:last-child { border-bottom: 0; }
+.syncrow .icon { width: 16px; height: 16px; flex: none; }
+.syncrow:focus-visible { outline: var(--ring); outline-offset: -2px; }
+
+/* Connect GitHub: a full screen on a phone, a panel on the right on a computer. */
+.scrim .sheet:has(.setup) .close { display: none; }
+.setup-head { display: flex; align-items: center; gap: 8px; min-height: 52px; }
+.setup-head h3 { margin: 0; font-weight: 400; font-size: calc(30px * var(--ts)); }
+.setup .setmsg { margin-top: 16px; }
+.setup summary { min-height: 44px; display: flex; align-items: center; color: var(--accent-ink); font-weight: 600; cursor: pointer; }
+@media (max-width: 700px) {
+  .scrim .sheet:has(.setup) { height: 100dvh; max-height: 100dvh; border-radius: 0; padding-top: env(safe-area-inset-top); }
+  .scrim .sheet:has(.setup) .grab { display: none; }
+  .scrim .sheet:has(.setup) > fieldset, .setup, .setup form { display: flex; flex-direction: column; flex: 1 0 auto; }
+  .scrim .sheet:has(.setup) { display: flex; flex-direction: column; }
+  .setup form > * { flex-shrink: 0; }
+  .setup form > .sbtn.big { margin-top: auto; }
+}
+@media (min-width: 701px) {
+  .syncconflict .syncrow .icon { width: 16px; height: 16px; flex: none; }
+  .scrim:has(.setup) { justify-content: flex-end; align-items: stretch; padding: 0; }
+  .scrim .sheet:has(.setup) { width: 440px; max-height: 100vh; border-radius: 0; }
+}

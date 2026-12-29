@@ -1,0 +1,44 @@
+{
+  "bank": 17928700,
+  "cardsOwed": 5231200,
+  "bankBills30Days": 1689900,
+  "owedToMe": 345333,
+  "iOwe": 0,
+  "people": {
+    "Sam": 140000,
+    "Alex": 122667,
+    "Mia": 82666
+  },
+  "moneyLeft": 11007600,
+  "monthEnds": [
+    16061280,
+    12405813,
+    12507246,
+    13093379,
+    13679512,
+    14265645,
+    14851778,
+    15437911,
+    16024044,
+    16610177,
+    17646310,
+    18682443
+  ],
+  "usualSpending": 4419067,
+  "usualSpendingLeftThisMonth": 712753,
+  "spentToday": 74700,
+  "spentThisWeek": 778600,
+  "spentThisMonth": 5339967,
+  "spentLastMonthSameDays": 4655300,
+  "categories": {
+    "Food": 2813367,
+    "Shopping": 1267600,
+    "Bills": 419900,
+    "Transport": 349800,
+    "Fun": 214900,
+    "Health": 184400,
+    "Other": 90000
+  },
+  "spentDec20": 522700,
+  "spentDec14to20": 1611300
+}

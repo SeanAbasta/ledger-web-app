@@ -1,0 +1,131 @@
+/* Cards: styles for this area only. Shared styles are in ../tokens.css. */
+/* Also the V3 pieces that People shares: big figure, section head, sheet head, sheet form, pairs of buttons. */
+
+.cards-page, .people-page { padding-top: 0; }
+main:has(.cards-page) .headgear { display: none; }
+
+.hero { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; margin: 0; }
+.hero .big { font: 300 calc(52px * var(--hero-scale))/1.15 var(--fig); letter-spacing: -0.01em; margin: 0; }
+.hero .big .cur { display: inline; height: auto; font: inherit; color: inherit; vertical-align: baseline; margin: 0; }
+.hero .big .cents { font-size: calc(28px * var(--hero-scale)); vertical-align: baseline; margin: 0; color: inherit; }
+.hero em { font: 400 calc(28px * var(--hero-scale))/1 var(--fig); font-style: normal; }
+.hero.word { font: 300 calc(44px * var(--hero-scale))/1.2 var(--fig); }
+.hero.pos, .hero.pos .big, .hero.pos .big .cur { color: var(--good-ink); }
+.herosub { margin: 2px 0 0; font-size: var(--fs-lg); }
+.heronext { margin: 2px 0 0; font: 300 var(--fs-2xl)/1.25 var(--fig); }
+.movedword { margin-left: 8px; color: var(--sub); }
+
+/* A section's heading with its figure on the right. */
+.v3h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; padding: 20px 0 4px; font: 600 var(--fs-lg)/1.4 var(--font); }
+.v3h > span + span { font-weight: 400; font-size: var(--fs-base); color: var(--sub); }
+.v3h .sheetlink { font-size: var(--fs-base); }
+.v3note { margin: 0; padding: 12px 0 0; font-size: var(--fs-base); color: var(--sub); }
+.v3note.duemoved { padding: 0 0 4px; font-size: calc(13px * var(--ts)); }
+.emptyhead { margin: 0; padding: 20px 0 6px; font: 400 calc(24px * var(--ts))/1.25 var(--fig); }
+.emptyline2 { margin: 0; color: var(--sub); font-size: var(--fs-lg); }
+
+/* A text action: Cancel, Done, Change, Fix. */
+.sheetlink { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: flex-end; min-height: var(--hit); min-width: var(--hit); flex: none; font: 600 var(--fs-lg) var(--font); color: var(--accent-ink); cursor: pointer; }
+.sheetlink.inline { font-size: inherit; margin: -12px 0 -12px 12px; justify-content: flex-start; }
+.sheetlink:focus-visible { outline: var(--ring); outline-offset: 2px; border-radius: 6px; }
+
+/* Sheets drawn with a title row. Their own Cancel or Done takes the place of the close button, unless it is disabled (offline). */
+.sheethead { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--hit); }
+.sheet .sheethead h3 { margin: 0; min-width: 0; overflow-wrap: anywhere; font-weight: 400; }
+.sheet:has(.sheethead):not(.docked) > .close, .sheet:has(.sheethead button) > .close { display: none; }
+.sheet.docked:has(.sheethead button) > .dockfoot { display: none; }
+.sheet:has(fieldset:disabled) > .close { display: grid; }
+.sheet.docked:not(:has(.sheethead button)) .sheethead { padding-right: 48px; }
+
+.v3form .field { justify-content: space-between; }
+.v3form .field > b { font: 400 var(--fs-lg) var(--font); letter-spacing: 0; text-transform: none; color: var(--ink); }
+.v3form .field > b .sub { font-size: calc(13px * var(--ts)); }
+.v3form .field:has(input[type="text"], input:not([type])) input { border-bottom: 1.5px solid var(--edge); border-radius: 0; }
+.v3form .btn.wide, .btn.wide { display: flex; width: 100%; margin-top: 16px; }
+.v3form .err { padding-top: 8px; }
+.v3form .field input[inputmode="decimal"], .planform .field input[inputmode="numeric"] { font: 400 calc(19px * var(--ts)) var(--fig); }
+.v3seg { margin-top: 12px; }
+.v3seg .seg { display: flex; }
+.v3seg .seg button { flex: 1; padding: 0 6px; font-size: var(--fs-base); }
+
+.pairbtns { display: flex; gap: 8px; margin-top: 12px; }
+.pairbtns .btn { flex: 1; min-width: 0; min-height: var(--hit); padding: 0 8px; white-space: normal; }
+
+/* Cards and accounts */
+.cardrow { min-height: 64px; }
+.cardface { flex: none; width: 36px; height: 24px; border-radius: 5px; background: var(--face); }
+.li.sel { background: var(--fill); box-shadow: -8px 0 0 var(--fill), 8px 0 0 var(--fill); }
+.addaccounts { margin-top: 24px; border-top: 1px solid var(--line); font-weight: 600; color: var(--accent-ink); }
+.addaccounts .li-chev { color: var(--ink); }
+
+/* One card */
+.limitbar { height: 8px; border-radius: 4px; background: var(--bar-empty); overflow: hidden; margin: 10px 0 8px; }
+.limitbar i { display: block; height: 100%; background: var(--ink); }
+.limitbar.over i { background: var(--warn); }
+.limitsay { margin: 0; font-size: var(--fs-base); }
+.limitsay b { font-weight: 600; }
+.limitsay small { display: block; font-size: calc(13px * var(--ts)); padding-top: 2px; }
+.tripgo { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; justify-content: flex-start; text-align: left; gap: 4px; min-height: var(--hit); font-size: var(--fs-base); color: var(--sub); cursor: pointer; }
+.tripgo .icon { width: 16px; height: 16px; flex: none; }
+.tripgo:focus-visible { outline: var(--ring); border-radius: 6px; }
+.li.total-line { font-weight: 600; }
+
+/* Pay sheet */
+.paychips { display: flex; gap: 8px; margin: 8px 0 4px; }
+.paychips .paychip { all: unset; box-sizing: border-box; flex: 1; min-width: 0; border-radius: 12px; background: var(--fill); padding: 10px; font: 600 var(--fs-base)/1.35 var(--font); color: var(--ink); cursor: pointer; }
+.paychips .paychip small { display: block; font: 400 calc(13px * var(--ts)) var(--font); color: var(--sub); overflow-wrap: anywhere; }
+.paychips .paychip.on { background: var(--ink); color: var(--surface); }
+.paychips .paychip.on small { color: var(--toast-sub); }
+.paychips .paychip:focus-visible { outline: var(--ring); outline-offset: 2px; }
+
+/* Reconcile result */
+.reconview .msgbox { margin-top: 20px; padding: 12px 14px; border-radius: 12px; background: var(--warn-box); font-size: var(--fs-base); }
+.reconview .msgbox b { display: block; font-weight: 600; font-size: var(--fs-lg); }
+.reconview .msgbox span { display: block; padding-top: 4px; }
+.reconview .matches { margin-top: 20px; border-top: 1px solid var(--line); }
+.reconview .ck { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--good); color: var(--surface); display: grid; place-items: center; }
+.reconview .ck .icon { width: 14px; height: 14px; }
+.reconview .pairbtns { margin-top: 24px; }
+@media (max-width: 700px) {
+  .reconview { display: flex; flex-direction: column; min-height: calc(100dvh - var(--tabs-total) - var(--bar-h) - env(safe-area-inset-top) - var(--sp-5)); }
+  .reconview .hero { align-self: stretch; }
+  .reconview .pairbtns.bottom { position: sticky; bottom: var(--tabs-total); margin-top: auto; padding: 16px 0 8px; background: var(--surface); }
+}
+
+/* Plans */
+.planwhen { margin: 0; padding: 8px 0 4px; font-size: var(--fs-lg); }
+.planopts { display: flex; flex-direction: column; }
+.planopts .li { font-size: var(--fs-lg); min-height: 52px; }
+.planopts > .btn { justify-content: flex-start; width: 100%; min-height: 52px; padding: 0; border-radius: 0; box-shadow: none; background: none; border-bottom: 1px solid var(--line); font: 400 var(--fs-lg) var(--font); color: var(--ink); white-space: normal; text-align: left; }
+.planopts > .btn.danger { color: var(--err); border-bottom: 0; }
+.planopts > .btn.armed { font-weight: 600; color: var(--accent-ink); }
+.planopts > .btn.armed.danger { color: var(--err); }
+.planform .pv { font-weight: 400; }
+
+/* Wide screens: list on the left, what is open on the right. */
+.twocol { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 64px; align-items: start; }
+.panetitle { display: flex; align-items: center; gap: 8px; min-height: 76px; padding-top: 24px; }
+.panetitle h1 { margin: 0; font: 400 calc(30px * var(--ts))/1.1 var(--fig); letter-spacing: -0.01em; }
+.twocol .sheet.docked { padding-top: 24px; }
+.twocol .sheet.docked .close { top: 24px; }
+.twocol .sheet.docked .dockfoot { display: none; }
+/* The right pane's title sits level with the left one. */
+.twocol .sheet.docked .sheethead { min-height: 52px; }
+@media (min-width: 1200px) {
+  .hero .big { font-size: calc(72px * var(--hero-scale)); }
+  .hero .big .cents { font-size: calc(38px * var(--hero-scale)); }
+}
+
+/* Narrow phones at large text: the words take a second line, and the three tabs share the width. */
+.cardrow .li-value.none { white-space: normal; max-width: 40%; }
+.v3seg .seg button { min-width: 0; }
+@media (max-width: 340px) { .v3seg .seg button { padding: 0 2px; font-size: min(var(--fs-base), 4.3vw); } }
+/* Phones: "Add or edit accounts" sits at the foot of the screen (drawing cards). */
+@media (max-width: 700px) {
+  .win > main:has(> .cards-page .addaccounts) { display: flex; flex-direction: column; }
+  main:has(> .cards-page .addaccounts) > * { flex-shrink: 0; }
+  .win > main > .cards-page:has(> .addaccounts) { display: flex; flex-direction: column; flex: 1 0 auto; }
+  .cards-page:has(> .addaccounts) > * { width: 100%; flex-shrink: 0; }
+  .cards-page > :has(+ .addaccounts) { margin-bottom: 24px; }
+  .cards-page > .addaccounts { margin-top: auto; }
+}

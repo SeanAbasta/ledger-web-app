@@ -42,8 +42,8 @@ export function FirstRun({ onAccount, onSync, onSalary }: { onAccount: () => voi
       <div className="health-head"><b id="firstrun-title">Getting started</b><button type="button" className="link r" onClick={() => { saveDismissed(); setDismissed(true); }}>Hide</button></div>
       <ul className="checklist">
         {item(f.account, "Name an account", onAccount)}
-        {item(f.sync, "Set up sync", onSync)}
         {item(f.salary, "Add a salary", onSalary)}
+        {item(f.sync, "Set up sync", onSync)}
       </ul>
     </section>
   );

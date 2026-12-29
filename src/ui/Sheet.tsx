@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type PointerEvent, type ReactNode }
 import { dropSheet, isTopSheet, pushSheet, type SheetStack } from "./sheetStack";
 import { CloseIcon } from "./icons";
 import { useSync } from "./Sync";
+import { blockOthers } from "./blockOthers";
 
 const OUT_MS = 200; // matches the closing transition in tokens.css
 const DRAG_CLOSE_PX = 80;
@@ -35,6 +36,8 @@ export function Sheet({ children, onClose, locked }: { children: ReactNode; onCl
     open = pushSheet(open, id);
     const b = box.current;
     if (b && !b.contains(document.activeElement)) b.focus({ preventScroll: true });
+    // Tab stays in the sheet: the page behind it is inert while it is open.
+    const unblock = b?.parentElement ? blockOthers(b.parentElement) : undefined;
     const key = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || !isTopSheet(open, id) || document.querySelector(".scrim:not(.drawer)")) return;
       e.preventDefault();
@@ -45,6 +48,7 @@ export function Sheet({ children, onClose, locked }: { children: ReactNode; onCl
       window.clearTimeout(timer.current);
       document.removeEventListener("keydown", key);
       open = dropSheet(open, id);
+      unblock?.();
       const o = opener.current;
       if (o instanceof HTMLElement && o.isConnected && o !== document.body) o.focus({ preventScroll: true });
     };

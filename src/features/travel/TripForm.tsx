@@ -8,17 +8,17 @@ import { DEFAULT_SETTINGS } from "../../data/schema";
 import { addTrip, updateTrip } from "../../data/tripOps";
 import { AccountOptions } from "../../ui/AccountOptions";
 import { useLedger } from "../../ui/Ledger";
+import { dateWord, PickDate } from "../add/parts";
 import { MoneyInput } from "../../ui/MoneyInput";
-import { useKeyboardInset } from "../../ui/useKeyboardInset";
 
 type Row = { currency: string; rate: string };
 
-// What was typed on Add > Trip and not planned yet, kept while another room is open (like the other kinds).
+// What was typed on "Plan a trip" and not saved yet, kept while another room is open (like the other kinds).
 // Nothing is stored: it lasts until the trip is planned or the page is reloaded.
 let kept: { name: string; start: string; days: string; budget: string; accountId: string; currency: string; rows: Row[] } | undefined;
 
 /**
- * Plan a trip (Add > Trip) or edit an open one (a sheet inside the trip). A trip is a name, a start and a
+ * Plan a trip or edit an open one (both a screen in Travel). A trip is a name, a start and a
  * number of days, an overall budget in the base currency, the card new expenses start on, and an estimated
  * rate for each foreign currency. The rates are only estimates: the statement amount replaces them.
  */
@@ -45,7 +45,6 @@ export function TripForm({ trip, onDone }: { trip?: Trip; onDone: (t: Trip) => v
     })();
   }, [store, trip]);
 
-  useKeyboardInset(!trip);
   useEffect(() => {
     if (trip) return;
     kept = name.trim() || budget.trim() ? { name, start, days, budget, accountId, currency, rows } : undefined;
@@ -94,54 +93,43 @@ export function TripForm({ trip, onDone }: { trip?: Trip; onDone: (t: Trip) => v
     }
   }
 
+  const baseWord = base === "PHP" ? "Pesos" : base;
   return (
-    <form className="form tripform" onSubmit={(e) => { e.preventDefault(); void save(); }}>
-      <div className="slip-l">
-        <label className="field stack"><b>Name</b><input className="notefield" value={name} onChange={(e) => setName(e.target.value)} placeholder="Where are you going?" autoFocus={!trip} enterKeyHint="next" /></label>
-        <div className="field pair">
-          <label><b>Starts</b><input type="date" value={start} onChange={(e) => setStart(e.target.value)} /></label>
-          <label><b>Days</b><input inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} /></label>
-        </div>
-        <label className="field"><b>Budget<span className="mute small sub">in {base}, for the whole trip</span></b><MoneyInput value={budget} onChange={setBudget} currency={base} placeholder="Optional" /></label>
-      </div>
-      <div className="slip-r">
-        {accounts.length > 0 && (
-          <label className="field"><b>Paid with<span className="mute small sub">New expenses start here</span></b>
-            <select value={accountId} onChange={(e) => setAccountId(e.target.value)}>
-              <option value="">None</option>
-              <AccountOptions accounts={accounts} />
-            </select></label>
-        )}
-        <label className="field"><b>Main currency<span className="mute small sub">For new expenses</span></b>
-          <select value={currency} onChange={(e) => setCurrency(e.target.value)}>
-            <option value="">{base} (home)</option>
-            {foreign.map((c) => <option key={c}>{c}</option>)}
+    <form className="tripform" onSubmit={(e) => { e.preventDefault(); void save(); }}>
+      <label className="setf"><span className="m">Where</span><input className="text" value={name} onChange={(e) => { setName(e.target.value); if (error === "Name the trip") setError(""); }} placeholder="Where are you going?" autoFocus={!trip} enterKeyHint="next" /></label>
+      <div className="setf"><span className="m">Starts</span><PickDate label="Starts" value={start} onChange={setStart} shown={start ? dateWord(start) : "Pick a date"} /></div>
+      <label className="setf"><span className="m">Days</span><input inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} /></label>
+      <label className="setf"><span className="m">Budget<small>In {base === "PHP" ? "pesos" : base}, for the whole trip. Optional</small></span><MoneyInput style={{ width: `max(100px, ${budget.length + Math.floor(budget.length / 3) + 1}ch)` }} value={budget} onChange={setBudget} currency={base} /></label>
+      {accounts.length > 0 && (
+        <label className="setf"><span className="m">Card<small>New expenses start here</small></span>
+          <select value={accountId} onChange={(e) => setAccountId(e.target.value)}>
+            <option value="">None</option>
+            <AccountOptions accounts={accounts} />
           </select></label>
-        {rateRows.length > 0 && (
-          <div className="field stack"><b>Estimated rates<span className="mute small sub">{base} per 1 unit. Typed by hand, replaced by the statement.</span></b>
-            {rateRows.map((r) => (
-              <div className="raterow" key={r.currency}>
-                <select aria-label="Currency" value={r.currency} onChange={(e) => pickRowCurrency(r.currency, e.target.value)}>
-                  {foreign.filter((c) => c === r.currency || !rateRows.some((x) => x.currency === c)).map((c) => <option key={c}>{c}</option>)}
-                </select>
-                <input aria-label={`${r.currency} rate`} inputMode="decimal" placeholder={`${base} per 1 ${r.currency}`} value={r.rate} onChange={(e) => setRate(r.currency, e.target.value)} />
-                {r.currency !== currency && <button type="button" className="btn ghost sm" onClick={() => dropRate(r.currency)}>Remove</button>}
-              </div>
-            ))}
-          </div>
-        )}
-        {rateRows.length < foreign.length && <div className="field"><button type="button" className="btn ghost sm" onClick={addRow}>{rateRows.length ? "Add another currency" : "Add a currency rate"}</button></div>}
-        {trip ? (
-          <>
-            {error && <p className="err" role="alert">{error}</p>}
-            <div className="actions"><button type="submit" className="btn">Save</button></div>
-          </>
-        ) : (
-          <div className="savebar">
-            {error && <p className="err" role="alert">{error}</p>}
-            <button type="submit" className="btn">Plan trip</button>
-          </div>
-        )}
+      )}
+      <label className="setf"><span className="m">Currency</span>
+        <select value={currency} onChange={(e) => setCurrency(e.target.value)}>
+          <option value="">{base}</option>
+          {foreign.map((c) => <option key={c}>{c}</option>)}
+        </select></label>
+      {rateRows.map((r) => (
+        <div className="setf" key={r.currency}>
+          <span className="m">{baseWord} for 1 {r.currency}<small>An estimate until the statement comes</small></span>
+          {r.currency !== currency && (
+            <>
+              <select className="ratecur" aria-label="Currency" value={r.currency} onChange={(e) => pickRowCurrency(r.currency, e.target.value)}>
+                {foreign.filter((c) => c === r.currency || !rateRows.some((x) => x.currency === c)).map((c) => <option key={c}>{c}</option>)}
+              </select>
+              <button type="button" className="link" aria-label={`Remove ${r.currency}`} onClick={() => dropRate(r.currency)}>Remove</button>
+            </>
+          )}
+          <input aria-label={`${r.currency} rate`} inputMode="decimal" value={r.rate} onChange={(e) => setRate(r.currency, e.target.value)} />
+        </div>
+      ))}
+      {rateRows.length < foreign.length && <button type="button" className="setrow add plainline" onClick={addRow}>Add another currency</button>}
+      <div className="tripsave">
+        {error && <p className="err" role="alert">{error}</p>}
+        <button type="submit" className="sbtn fill big">{trip ? "Save" : "Save trip"}</button>
       </div>
     </form>
   );

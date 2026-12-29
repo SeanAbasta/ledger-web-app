@@ -79,3 +79,14 @@ export function newAccountOf(name: string, base: string, kind: "bank" | "card"):
   if (!n) return undefined;
   return kind === "card" ? { name: n, currency: base, openingBalance: 0, type: "card", statementDay: 15, dueDays: DEFAULT_DUE_DAYS } : { name: n, currency: base, openingBalance: 0 };
 }
+
+/**
+ * Removing a bank account whose entries can move to another: what the sheet says. `use` is the sentence
+ * naming what is on it ("3 entries use Bank A."), `opening` the formatted opening balance, "" when zero.
+ */
+export function removeBankWords(use: string, one: boolean, opening: string): { line: string; note?: string } {
+  return {
+    line: `${use} Move ${one ? "it" : "them"} to another account first, or ${one ? "it counts" : "they count"} as Other.`,
+    note: opening ? `Either way, the ${opening} opening balance leaves your total.` : undefined,
+  };
+}

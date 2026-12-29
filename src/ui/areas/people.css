@@ -1,0 +1,28 @@
+/* People: styles for this area only. Shared styles are in ../tokens.css. */
+/* The big figure, section heads, sheet head and forms shared with Cards are in cards.css. */
+
+.people-page .emptyhead { padding-top: 24px; }
+.totalline { margin: 0; font-size: var(--fs-lg); }
+.totalline b { font-weight: 600; }
+.totalline.pos { color: var(--good-ink); }
+.peoplelist { margin-top: 12px; }
+.personrow { min-height: 64px; gap: 10px; }
+.personname { font: 400 calc(22px * var(--ts)) var(--fig); overflow-wrap: anywhere; }
+.personway { flex: none; font-size: var(--fs-base); color: var(--sub); }
+.personfigs { display: flex; flex-direction: column; align-items: flex-end; font: 400 calc(19px * var(--ts)) var(--fig); white-space: nowrap; }
+.personfigs small { font: 400 var(--fs-base) var(--font); color: var(--sub); }
+
+.person-sheet .sheethead .btn, .person-pane .sheethead .btn { min-height: var(--hit); padding: 0 16px; flex: none; }
+.person-sheet > .sheethead > .btn { margin: 0; }
+.person-pane > .sheethead { min-height: 76px; padding-top: 24px; }
+.person-pane > .sheethead h3 { margin: 0; font: 400 calc(30px * var(--ts))/1.1 var(--fig); overflow-wrap: anywhere; }
+.personsum { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0 4px; font-size: var(--fs-base); }
+.personsum .figs { display: flex; flex-direction: column; align-items: flex-end; }
+.personsum .figs b { font: 400 calc(30px * var(--ts))/1.2 var(--fig); white-space: nowrap; }
+.settle { max-width: none; }
+.person-pane .settle { max-width: 440px; }
+.partsay p { margin: 0; padding-top: 12px; font-weight: 600; font-size: var(--fs-lg); }
+.partsay p.err { font-size: var(--fs-md); }
+.sheet img.snap { display: block; width: 100%; margin-top: 8px; border: 1px solid var(--line); border-radius: 12px; }
+
+@media (min-width: 1200px) { main[data-tab="People"] { --col: var(--content-max); } }

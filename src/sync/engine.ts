@@ -2,9 +2,12 @@
 import type { Bundle } from "../data/bundle";
 import type { LedgerStore } from "../data/db";
 import { GitHubError } from "./github";
-import { ChecksumError, check, push, resolve, verify, type Choice, type Ctx } from "./handoff";
+import { ChecksumError, check, push, resolve, sameAsRemote, verify, type Choice, type Ctx } from "./handoff";
 
 export type SyncState = "unconfigured" | "checking" | "synced" | "syncing" | "needs-sync" | "offline" | "conflict" | "error";
+
+/** Why this device is not in step with GitHub. It stays through further tries until one works. */
+export type Trouble = "offline" | "token" | "access" | "download" | "paused" | "other";
 
 export interface SyncStatus {
   state: SyncState;
@@ -15,6 +18,14 @@ export interface SyncStatus {
   retryAt?: number;
   /** Why the state is an error, when the screens must tell it apart: the token is bad or has expired. */
   reason?: "token";
+  /** What the message at the top of every screen is about; unset when nothing needs saying. */
+  trouble?: Trouble;
+  /** A try asked for while in trouble is running. */
+  trying?: boolean;
+  /** When a try made while offline failed (epoch ms). */
+  triedAt?: number;
+  /** The screen stays covered: opening the app, or replacing this device's data. */
+  cover?: boolean;
 }
 
 export interface EngineOptions {
@@ -64,7 +75,7 @@ export class SyncEngine {
 
   /** Show "checking" straight away on start-up, before the connection is ready, so nothing is edited early. */
   markChecking() {
-    this.set({ state: "checking" });
+    this.set({ state: "checking", cover: true });
   }
 
   setContext(ctx: Ctx | null) {
@@ -73,7 +84,17 @@ export class SyncEngine {
   }
 
   private set(s: SyncStatus) {
-    this.status = { ...s, lastSynced: s.lastSynced ?? this.status.lastSynced };
+    const was = this.status;
+    const next: SyncStatus = { ...s, lastSynced: s.lastSynced ?? was.lastSynced };
+    // While something is running, what was wrong before still is: only the outcome clears it.
+    if (s.state === "checking" || s.state === "syncing") {
+      next.trouble ??= was.trouble;
+      next.retryAt ??= was.retryAt;
+      next.triedAt ??= was.triedAt;
+      if (was.state === "checking" || was.state === "syncing") next.trying ??= was.trying;
+      if (s.state === "checking" && was.state === "checking") next.cover ??= was.cover;
+    }
+    this.status = next;
     for (const l of this.listeners) l(this.status);
   }
 
@@ -92,18 +113,29 @@ export class SyncEngine {
   }
 
   private fail(e: unknown) {
+    const now = (this.o.now ?? Date.now)();
+    const error = (message: string, trouble: Trouble, reason?: "token") => this.set({ state: "error", message, trouble, reason });
     if (e instanceof GitHubError) {
-      if (e.kind === "network") return this.set({ state: "offline", message: "Offline" });
-      if (e.kind === "rate") {
-        this.schedule(Math.max((e.retryAt ?? 0) - (this.o.now ?? Date.now)(), 1000), () => void this.flush());
-        return this.set({ state: "needs-sync", message: "Sync paused, will retry", retryAt: e.retryAt });
+      if (e.kind === "network") {
+        const was = this.status;
+        return this.set({ state: "offline", message: "Offline", trouble: "offline", triedAt: was.trying ? now : was.trouble === "offline" ? was.triedAt : undefined });
       }
-      if (e.kind === "auth") return this.set({ state: "error", message: "Token expired. Replace it in Settings", reason: "token" });
-      if (e.kind === "forbidden" || e.kind === "notfound") return this.set({ state: "error", message: "No access to the data repo" });
-      return this.set({ state: "error", message: e.message });
+      if (e.kind === "rate") {
+        // A full check, not a bare upload: it pulls, pushes or asks, whichever is right by then.
+        this.schedule(Math.max((e.retryAt ?? 0) - now, 1000), () => void this.open());
+        return this.set({ state: "needs-sync", message: "Sync paused, will retry", retryAt: e.retryAt, trouble: "paused" });
+      }
+      if (e.kind === "auth") return error("Token expired. Replace it in Settings", "token", "token");
+      if (e.kind === "forbidden" || e.kind === "notfound") return error("No access to the data repo", "access");
+      return error(e.message, "other");
     }
-    if (e instanceof ChecksumError) return this.set({ state: "error", message: "Download failed verification. Nothing was changed" });
-    this.set({ state: "error", message: e instanceof Error ? e.message : "Sync failed" });
+    if (e instanceof ChecksumError) return error("Download failed verification. Nothing was changed", "download");
+    error(e instanceof Error ? e.message : "Sync failed", "other");
+  }
+
+  private conflict(message: string) {
+    this.cancelTimer?.();
+    this.set({ state: "conflict", message });
   }
 
   private schedule(ms: number, fn: () => void) {
@@ -115,13 +147,15 @@ export class SyncEngine {
   open(): Promise<void> {
     return this.run(async () => {
       if (!this.ctx) return;
-      this.set({ state: "checking" });
+      this.set({ state: "checking", trying: !!this.status.trouble });
       try {
         const r = await check(this.store, this.ctx);
         await this.refreshPending();
-        if (r === "conflict") return this.set({ state: "conflict", message: "This device and GitHub both changed" });
+        if (r === "conflict") return this.conflict("This device and GitHub both changed");
+        if (r === "same") this.deletions = []; // what we sent arrived
         if (r === "pulled") this.o.onDataChanged?.();
-        if (r === "needs-push") return await this.flushNow();
+        // Pending also covers an entry saved while the check was running.
+        if (r === "needs-push" || this.pending) return await this.flushNow();
         this.set({ state: "synced", lastSynced: await this.stamp() });
       } catch (e) {
         await this.refreshPending();
@@ -134,12 +168,16 @@ export class SyncEngine {
   changed() {
     this.pending = true;
     if (!this.ctx || this.status.state === "conflict") return;
-    if (this.status.state !== "offline") this.set({ state: "needs-sync" });
+    const { state, trouble } = this.status;
+    if (trouble === "paused") return; // the retry is already booked, and it sends everything
+    if (!trouble && state !== "checking") this.set({ state: "needs-sync" });
     this.schedule(this.o.debounceMs ?? 7000, () => void this.flush());
   }
 
   flush(): Promise<void> {
-    return this.run(() => this.flushNow());
+    return this.run(async () => {
+      if (this.status.state !== "conflict") await this.flushNow();
+    });
   }
 
   private async flushNow(): Promise<void> {
@@ -148,11 +186,11 @@ export class SyncEngine {
     this.set({ state: "syncing" });
     try {
       const r = await push(this.store, this.ctx, { deletions: this.deletions });
-      if (r.status === "conflict") {
+      if (r.status === "conflict" && !(await sameAsRemote(this.store, this.ctx))) {
         await this.refreshPending();
-        return this.set({ state: "conflict", message: "GitHub has newer changes" });
+        return this.conflict("GitHub has newer changes");
       }
-      if (r.status === "pushed") this.deletions = [];
+      if (r.status !== "noop") this.deletions = [];
       await this.refreshPending();
       if (this.pending) {
         this.set({ state: "needs-sync" });
@@ -196,7 +234,7 @@ export class SyncEngine {
   resolve(choice: Choice): Promise<void> {
     return this.run(async () => {
       if (!this.ctx) return;
-      this.set({ state: "syncing" });
+      this.set({ state: "syncing", cover: true }); // nothing may be typed while this device is replaced
       try {
         const { deletions } = await resolve(this.store, this.ctx, choice, this.o.saveBackup);
         this.deletions = deletions;

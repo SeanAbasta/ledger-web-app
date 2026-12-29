@@ -2,85 +2,81 @@
 
 A personal expense tracker that runs in the browser. It replaced a spreadsheet.
 
-Your data is kept in your browser first and synced between your computers through a private GitHub repository that you own. There is no server run by anyone else, no account to create and nothing to pay for.
+Your data is kept in your browser first and synced between your phone and computers through a private GitHub repository that you own. There is no server run by anyone else, no account to create and nothing to pay for.
 
-Latest version: V2.1.5. [Changelog](CHANGELOG.md).
+Latest version: V3.0.0. [Changelog](CHANGELOG.md).
 
-Travel arrived in V2.1.0. Beyond that, later releases are fixes and small improvements.
+V3.0.0 redrew every screen. Your data is saved in the same format as before.
 
 ## What it does
 
-Ledger has six screens and a Settings page behind the gear at the top right. On a phone the six screens are a tab bar. On a computer they are a top bar, and the Ledger shows the list and the open entry side by side.
+Ledger has five tabs (Add, Ledger, Overview, People and Travel) and a Settings page behind the gear at the top right. On a phone the tabs are along the bottom. On a computer they are along the top, and several screens show two columns.
 
 The look is paper and ink: figures in Spectral, everything else in Hanken Grotesk, light by default with a dark theme and three text sizes. Motion becomes a plain fade if your device asks for less of it.
 
 ### Add
 
-An Expense, Income, Transfer or Trip switch sits at the top.
+Pick Expense, Income, Transfer or Trip from the title at the top.
 
-- **Expense:** amount, note, category, account and date. You can split it between people (tap who is in it and who paid, and see who owes what before you save), and make it repeat weekly, monthly or yearly, or spread it over a number of installments.
-- **Again:** your most repeated notes from the last 30 days, shown as chips. A tap fills the note, category and split. It never fills the amount.
-- **Income:** money from another source, paid into one of your bank accounts. Salary is set under Coming up.
+- **Expense:** amount, name, category, account and date. On a phone the amount goes in on the app's own number keys. **Split or repeat** lets you tap who is in a split and who paid, see who owes what before you save, and make the expense repeat weekly, monthly or yearly, or spread it over a number of installments.
+- **Again:** your most repeated names from the last 30 days, shown under the name field. A tap fills the name, category and split. It never fills the amount.
+- **Income:** money from another source, paid into one of your bank accounts. Salary is set under Overview.
 - **Transfer:** money moved between two of your bank accounts in the same currency.
-- **Trip:** plan a trip for the Travel screen: name, start, days, an overall budget, what it is paid with and estimated rates.
+- **Trip:** opens Plan a trip on the Travel tab.
 - After Save you stay on Add. A message says what was saved, with Undo for eight seconds, or until you close it if you turn that on in Settings.
-- What you have typed is kept if you leave Add for another screen and come back.
+- What you have typed is kept if you leave Add for another tab and come back.
+- On a computer, the month's list sits beside the form.
 
 ### Ledger
 
-Your history, newest first, by day, week or month. You can search one period or every month, and filter by category.
+Your history, newest first. Tap the Day, Week or Month total at the top to switch the view. Search and filter looks through one period or every month, by text and category.
 
-- Each day shows the full amount paid and, under it, your share.
-- Tap a row to edit it. For a plan you can change one payment, skip it, end the series, or use Edit plan to change the start, how often, the number of payments and the total, with a preview of what moves before you save.
-- Delete asks for a second tap, and Undo brings the entry back. Card expenses can be refunded from their edit sheet.
-- On a computer, N opens Add, / searches, [ and ] step through periods and T jumps to today. Settings can turn the shortcuts off.
+- A day shows your share, and the full amount paid beside it when the two differ.
+- What is still to come in the period is folded into one line that opens in place.
+- Tap a row to edit it. For a plan you can change this payment, change the whole plan with a preview of what moves before you save, skip one, or end the plan.
+- Delete asks for a second tap, and Undo brings the entry back. Card expenses can be refunded from their edit screen.
+- On a computer the list and the open entry sit side by side. N opens Add, / searches, [ and ] step through periods and T jumps to today. Settings can turn the shortcuts off.
 
-### Dashboard
+### Overview
 
-A Month and Year switch at the top.
-
-- **Month:** what you spent (your share of splits) compared with the same days last month, what is still due, and last month's total. Categories are one strip with a legend, and a calendar shades each day by spending. Tap a day to open it in the Ledger. You can filter by account or card.
-- **Cards:** each card shows its statement, due date, unbilled charges and credit left. You can pay the statement or everything from a bank account, change the due date, and compare the card with your bank app.
-- **Accounts and owed money:** your total, what it would be if everyone paid you back, and what each person owes you.
+- **The month:** what you spent (your share of splits) compared with the same days last month, a category bar with a legend, and a calendar shaded by spending. Tap a category to see its biggest expenses, or a day to open it in the Ledger. Tap the month's name to pick another month, a whole year, or one account.
 - **Year:** spent, income and net for a year, month by month, with your top categories.
+- **Cards and accounts:** what each card asks for now, your bank balances and your plans. A card's own screen has Pay, Pay ahead, Reconcile with bank, the due date, the credit left, and tabs for Statement, Not billed and Installments. Plans lists every recurring payment and installment plan with its next date and monthly cost.
+- **Money left after bills:** your bank total less what is still to pay (card bills, payments straight from a bank, card spending not billed yet and what you owe people), and what it would be if everyone paid you back.
+- **In the bank at month end:** a forecast for any of the next 12 months, with each part of it listed, a table of all 12 months, and your salary.
 
 ### People
 
 Balances per person and per currency, with a running balance on each line.
 
-- Split modes are: they owe it all, you owe it all, even, and custom amounts.
+- Split modes are: they owe all, you owe all, even, and custom amounts.
 - Settle up takes all of a balance or part of it, never more than the balance. Undo is available. Once a balance is paid in full, what it covered stays off the statement.
-- Snapshot turns a person's statement into an image you can copy or save.
-
-### Coming up
-
-- **Soon:** what leaves your bank in the next 30 days: card bills on their due dates (an estimate until the statement closes), payments taken straight from a bank, the charges scheduled on cards and the bill each lands on, and what people owe you.
-- **12 months:** your balance projected 3, 6 or 12 months ahead, with the assumptions stated, a month table and your salary.
-- **Plans:** every recurring payment and installment plan with its next date and monthly cost.
+- Snapshot turns a person's statement into a picture you can copy or save.
 
 ### Travel
 
 A trip has its own ledger, kept apart from your real one until you finish it. Use it when a trip means several currencies and card statements that arrive weeks later with a foreign fee in them.
 
-- A trip holds expenses in any currency, with the same form as Add (category, note, card, split, refunds). Each shows its local price and an estimate in PHP, marked "est." until it is final.
-- On the Statements tab you type the PHP amount from each card's statement. That makes the expense final. A cash withdrawal works the same way.
-- A row of small cells under the trip's name shows each day of the trip and what was spent, and the budget is a bar ticked by day. A trip can be read offline; only its edit controls lock.
-- **Conclude trip** adds one Ledger entry per expense, on the day it was spent, in PHP with the statement amount, and keeps the local price under it. Splits are worked out on the final amount. Undo brings it all back for a few seconds.
-- Until then nothing from the trip reaches your balances, Dashboard, forecast or People. The Dashboard and the card tiles say how much is still outside your Ledger.
-- Entries from a trip carry its name. "Show in Ledger" on a concluded trip lists only those entries.
+- **Plan trip** asks where, the start, the number of days, a budget, the card and estimated rates.
+- A trip holds expenses in any currency, added much as on Add (name, category, account, split, refunds). A foreign one shows its local price and an estimate in PHP until it is final.
+- On the Statements tab you type the PHP amount from each card's statement. That makes the expense final. A statement total can check what you typed.
+- The top of a trip shows what you spent, the budget and what is left, and a cell for each day. When exactly one open trip includes today, the Travel tab opens it. A trip can be read offline; only its edit controls lock.
+- **Finish trip**, on the Summary tab, adds the expenses to your Ledger, each on the day it was spent, in PHP, and keeps the local price with it. Splits are worked out on the final amount. Undo brings it all back for a few seconds.
+- Until then nothing from the trip reaches your balances, totals, forecast or People. Overview and the card screens say how much is still outside your Ledger.
+- **See it in the Ledger** on a finished trip lists only its entries.
 - Update every device before your first trip.
 
 ### Settings
 
-- A Data health card at the top says whether your data is safe on GitHub or backed up, and when your token needs renewing. A dot on the gear appears when something needs attention.
-- General: currency, light or dark theme, text size, keeping Undo until dismissed, keyboard shortcuts.
-- Accounts: bank accounts, credit cards, card colours and default accounts. Removing an account that is in use offers to move its entries and plans first, and removed accounts can be restored.
-- People and categories.
-- Sync and backup: connect GitHub, export everything as one file or as a spreadsheet, and import a backup. Importing never deletes anything.
+- **Accounts and cards:** bank accounts, credit cards, card colours, and what new entries start with. Removing an account that is in use offers to move its entries and plans first, and removed accounts can be restored.
+- **People and categories.**
+- **Sync and backup:** connect GitHub, Sync now, save a backup file or a spreadsheet, and bring in a backup. Bringing one in never deletes anything.
+- **Look and currency:** light, dark or matching your device, text size, the currency new expenses start in, keeping Undo until you close it, and keyboard shortcuts on a computer.
+- A dot on the gear appears when something needs attention, and a card at the top of Settings says when there is no recent backup.
 
 ### Other things
 
-- PHP is the default currency. A foreign expense keeps its original amount and the rate you typed, so history does not shift.
+- PHP is the base currency. A foreign expense keeps its original amount and the rate you typed, so history does not shift.
 - It works offline and can be installed as an app from your browser's menu.
 
 ## What it does not do
@@ -99,14 +95,14 @@ A trip has its own ledger, kept apart from your real one until you finish it. Us
 
 ```mermaid
 flowchart LR
-    A[Browser on your Mac or PC] -->|saves at once| B[(Copy in the browser)]
+    A[Browser on your computer] -->|saves at once| B[(Copy in the browser)]
     B -->|checked sync| C[(Private GitHub repo)]
-    C -->|pull on open| D[Browser on your other computer]
+    C -->|pull on open| D[Browser on your phone or other computer]
 ```
 
 - **Local first.** Every change is saved in your browser straight away, so the app works offline.
 - **Two repositories.** The app code is in this public repo and is served as a static site. Your data is in a separate private repo that only you can read.
-- **One computer at a time.** Sync is a handoff, not live merging. On open, Ledger checks for newer data and downloads it. After a change it pushes, then confirms the push landed before it says Synced. If both computers changed, you choose which version to keep, or merge them. What you do not keep is saved to your Downloads first. While offline, Ledger is read-only unless you choose to edit anyway.
+- **One device at a time.** Sync is a handoff, not live merging. On open, Ledger checks for newer data and downloads it. After a change it pushes, then confirms the push landed before it says Synced. If both sides changed, you choose which version to keep, or combine them. What you do not keep is saved to your Downloads first. While offline, Ledger is read-only unless you choose to edit anyway.
 - **Plain files.** Data is stored as readable JSON, one file per month, with money held in whole centavos so nothing rounds. Totals, balances and forecasts are worked out when a screen opens and are never stored. The repo history is also your backup.
 
 ## Make your own Ledger
@@ -156,19 +152,21 @@ Then do steps 2 to 4 above: enable Actions if asked, set Pages to GitHub Actions
 5. Under Permissions, set Contents to Read and write. Nothing else.
 6. Generate the token and copy it. GitHub shows it once.
 
-### 3. Connect your computers
+### 3. Connect your devices
 
-1. Open your app link, click the status pill in the top corner (it says "Set up sync"), then Connect GitHub. The same setup is in Settings.
-2. Enter your GitHub username, your data repo name, the token and its expiry date, then Verify.
-3. Do the same on your other computer. It downloads everything on first open.
+1. Open your app link, tap the gear, then Sync and backup, then Connect GitHub. On a new copy, "Set up sync" under Getting started on the Add screen does the same.
+2. Enter your GitHub username, your data repo name, the token and its expiry date, then press Connect.
+3. Do the same on your phone and any other computer. Each one downloads your data on first open.
 
 From then on, Ledger pushes each change to your data repo a few seconds after you make it.
 
 ### Day to day
 
-1. Open Ledger and wait for "Checking for updates…" to finish and the pill to say Synced.
+1. Open Ledger and wait for "Getting your latest entries" to finish. A message at the top of the screen tells you if it could not sync.
 2. Work as usual.
-3. Before you close the tab, click the pill, press Sync now, and wait for "Synced. Safe to close."
+3. Before you switch to another device, tap the gear, then Sync and backup, then Sync now, and wait until it says Synced and that it is safe to close.
+
+With sync set up and no connection, Ledger says "You're offline" and you can look but not change anything. Press Sync now when the connection is back, or Edit anyway to keep entering; those changes stay on that device until it syncs.
 
 ### Updating your copy
 
@@ -177,7 +175,7 @@ Your copy does not update by itself. When the author releases a new version:
 - If you forked, open your fork's page and click Sync fork, then Update branch. The site rebuilds and redeploys in about a minute.
 - If you cloned, pull the new changes into your copy and push them to your repo.
 
-Then reload the app, and accept the update if you installed it. An update only replaces the app's code. It does not touch your data repo or your browser's copy. If a release ever changes how data is stored, its notes will say what to do. Releases so far have only added to what is stored, so an older copy keeps working with data saved by a newer one, but update both computers so they show the same screens. [CHANGELOG.md](CHANGELOG.md) lists what changed in each version.
+Then reload the app. If you installed it, close it and open it again. An update only replaces the app's code. It does not touch your data repo or your browser's copy. If a release ever changes how data is stored, its notes will say what to do. Releases so far have only added to what is stored, so an older copy keeps working with data saved by a newer one, but update your phone and computers so they show the same screens. Before a large update, such as V3.0.0, sync and save a backup file first. [CHANGELOG.md](CHANGELOG.md) lists what changed in each version.
 
 ### Limits
 
@@ -187,15 +185,16 @@ Your copy is your own repo on your own account, so its site size, bandwidth and 
 
 | What you see | What it means | What to do |
 |---|---|---|
-| Token expired | The token passed its expiry date or was revoked. The Data health card warns you ahead of time. | Create a new token (step 2), then use Replace token in Settings on each computer. Your data is safe on the device meanwhile. |
-| Two versions of your ledger | Both computers changed since they last synced. Nothing is lost. | Choose Merge (recommended), Keep this device, or Keep GitHub's version. What you do not keep is saved to your Downloads first, and Merge saves both versions. |
-| Offline, read-only | There is no connection. Ledger holds back edits so your other computer's data stays safe. | Reconnect and press Retry, or choose Edit offline if you are sure. |
-| Needs sync, and it does not clear | A push failed, for example a rate limit or the network. | Click the pill, then Sync now. It also retries by itself. |
-| No access to the data repo | The token cannot reach that repo. | Check the repo name, and that the token is limited to that repo with Contents read and write. |
+| Your GitHub token expired | The token passed its expiry date or was revoked. | Create a new token (step 2), then press Replace token on each device. Your data is safe on the device meanwhile. |
+| Your computer (or phone) and GitHub are different | Both sides changed since they last synced. | Choose Combine both (recommended), Keep this computer or phone, or Keep GitHub. A copy is saved to your Downloads first. |
+| You're offline | There is no connection. Ledger holds back edits so your other device's data stays safe. | Reconnect and press Sync now, or choose Edit anyway if you are sure. |
+| Sync is paused, or Sync didn't work | GitHub's rate limit, or another error. | Press Sync now. A paused sync also tries again by itself. |
+| The download had an error | What came from GitHub did not pass its check, and nothing was changed. | Press Download again. |
+| Can't open your data repo | The token cannot reach that repo. | Check the repo name, and that the token is limited to that repo with Contents read and write. |
 | Pages shows a 404 | Pages is not turned on yet. | Settings, Pages, Source: GitHub Actions, then run the workflow again. |
 | The workflow will not run on a fork | GitHub disables Actions on forks. | Open the Actions tab and enable workflows. |
-| Browser data cleared | The local copy is gone. | Open Ledger and it downloads everything again from your data repo, or import a backup file in Settings. |
-| A dot on the gear | Data health needs you: no backup for a while, a sync problem, or a token close to expiry. | Open Settings and read the Data health card. |
+| Browser data cleared | The local copy and the saved token are gone. | Connect GitHub again and Ledger downloads your data, or bring in a backup file in Settings. |
+| A dot on the gear | The token is expired or close to expiry, a sync is failing, or there is no recent backup. | Open Settings. |
 
 Save a backup file from Settings now and then. The data repo's history is a backup too, because GitHub keeps every earlier version.
 
@@ -215,6 +214,7 @@ Ledger is deployed and in daily use. Sync between a Mac and a Windows PC has bee
 
 | Version | What changed |
 |---|---|
+| V3.0.0 | Every screen redrawn, five tabs with a new Overview, and fixes for exchange rates, a refund total and sync |
 | V2.1.5 | Bug fix: editing or deleting a paid item no longer reopens a settled statement |
 | V2.1.4 | Bug fix: settling stays settled when an expense is added afterwards |
 | V2.1.3 | People: settled people are tucked under a Settled up section |
@@ -241,7 +241,7 @@ Ledger is deployed and in daily use. Sync between a Mac and a Windows PC has bee
 - IndexedDB for the local copy
 - The GitHub REST API (Git Data) for sync
 - GitHub Pages and GitHub Actions for hosting
-- Vitest for the tests, more than 500 of them, run before every deploy
+- Vitest for the tests, more than 600 of them, run before every deploy
 - Spectral and Hanken Grotesk, self-hosted and trimmed to the characters the app uses
 
 It was written with help from Claude Code.

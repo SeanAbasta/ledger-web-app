@@ -17,7 +17,12 @@ export interface ApiConfig {
   branch?: string;
   fetch?: typeof fetch;
   now?: () => number;
+  /** How long one request may take, answer included. */
+  timeoutMs?: number;
 }
+
+/** Each request to GitHub gets this long. The banner says "up to 15 seconds": keep the two together. */
+export const TIMEOUT_MS = 15_000;
 
 const ROOT = "https://api.github.com";
 
@@ -44,24 +49,44 @@ export class GitHubApi {
 
   private request<T>(method: string, path: string, body?: unknown): Promise<T> {
     const run = async (): Promise<T> => {
-      let res: Response;
+      const stop = new AbortController();
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const late = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          stop.abort();
+          reject(new GitHubError("network", 0, "Cannot reach GitHub"));
+        }, this.cfg.timeoutMs ?? TIMEOUT_MS);
+      });
+      const send = async (): Promise<T> => {
+        let res: Response;
+        try {
+          res = await this.f(ROOT + path, {
+            method,
+            headers: {
+              Authorization: `Bearer ${this.cfg.token}`,
+              Accept: "application/vnd.github+json",
+              "X-GitHub-Api-Version": "2022-11-28",
+              ...(body ? { "Content-Type": "application/json" } : {}),
+            },
+            body: body ? JSON.stringify(body) : undefined,
+            cache: "no-store",
+            signal: stop.signal,
+          });
+        } catch {
+          throw new GitHubError("network", 0, "Cannot reach GitHub");
+        }
+        if (!res.ok) throw await this.toError(res);
+        try {
+          return (await res.json()) as T;
+        } catch {
+          throw new GitHubError("network", 0, "Cannot reach GitHub"); // the answer broke off
+        }
+      };
       try {
-        res = await this.f(ROOT + path, {
-          method,
-          headers: {
-            Authorization: `Bearer ${this.cfg.token}`,
-            Accept: "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28",
-            ...(body ? { "Content-Type": "application/json" } : {}),
-          },
-          body: body ? JSON.stringify(body) : undefined,
-          cache: "no-store",
-        });
-      } catch {
-        throw new GitHubError("network", 0, "Cannot reach GitHub");
+        return await Promise.race([send(), late]);
+      } finally {
+        clearTimeout(timer);
       }
-      if (res.ok) return (await res.json()) as T;
-      throw await this.toError(res);
     };
     const p = this.chain.then(run, run);
     this.chain = p.catch(() => undefined);

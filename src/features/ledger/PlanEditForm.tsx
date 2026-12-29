@@ -1,3 +1,4 @@
+import { PickDate } from "../add/parts";
 import { useEffect, useState } from "react";
 import { getSettings, listAll, upsert } from "../../data/collections";
 import { today } from "../../data/dates";
@@ -10,7 +11,7 @@ import { Segmented } from "../../ui/Segmented";
 import { useLedger } from "../../ui/Ledger";
 
 const FREQ = ["weekly", "monthly", "yearly"] as const;
-const FREQ_LABEL = { weekly: "Weekly", monthly: "Monthly", yearly: "Yearly" } as const;
+const FREQ_LABEL = { weekly: "Week", monthly: "Month", yearly: "Year" } as const;
 const plain = (minor: number, cur: string) => formatMinor(minor, cur).replace(/[^\d.]/g, "");
 const isDate = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d);
 
@@ -68,21 +69,20 @@ export function PlanEditForm({ rule, onDone }: { rule: Rule; onDone: () => void 
   }
 
   return (
-    <form className="form" onSubmit={(e) => { e.preventDefault(); void save(); }}>
-      <label className="field"><b>Starts</b><input type="date" value={start} onChange={(e) => setStart(e.target.value)} /></label>
-      <div className="field"><b>Every</b><Segmented label="Every" value={freq} options={FREQ} labels={FREQ_LABEL} onChange={setFreq} /></div>
-      {installment ? (
+    <form className="v3form planform" onSubmit={(e) => { e.preventDefault(); void save(); }}>
+      <label className="field"><b>Name</b><input value={note} onChange={(e) => setNote(e.target.value)} placeholder="What is it?" /></label>
+      {installment && (
         <>
+          <label className="field"><b>Total</b><MoneyInput aria-label="Total" value={total} onChange={setTotal} currency={rule.currency} /></label>
           <label className="field"><b>Payments</b><input inputMode="numeric" value={count} onChange={(e) => setCount(e.target.value)} /></label>
-          <label className="field"><b>Total<span className="mute small sub">amount is the total, {rule.currency}</span></b><MoneyInput aria-label="Total" value={total} onChange={setTotal} currency={rule.currency} /></label>
         </>
-      ) : (
-        <label className="field"><b>Ends<span className="mute small sub">Optional</span></b><input type="date" value={end} onChange={(e) => setEnd(e.target.value)} /></label>
       )}
-      <label className="field"><b>Note</b><input value={note} onChange={(e) => setNote(e.target.value)} placeholder="What is it?" /></label>
+      <div className="v3seg"><Segmented label="Every" value={freq} options={FREQ} labels={FREQ_LABEL} onChange={setFreq} /></div>
+      <div className="field"><b>Starts</b><PickDate label="Starts" value={start} onChange={setStart} /></div>
+      {!installment && <div className="field"><b>Ends<span className="mute small sub">Optional</span></b><PickDate label="Ends" value={end} onChange={setEnd} optional /></div>}
       <label className="field"><b>Category</b>
         <select value={category} onChange={(e) => setCategory(e.target.value)}>{!category && <option value="">None</option>}{cats.map((c) => <option key={c}>{c}</option>)}</select></label>
-      <label className="field"><b>Account<span className="mute small sub">all payments</span></b>
+      <label className="field"><b>Account<span className="mute small sub">All payments</span></b>
         <select value={accountId} onChange={(e) => setAccountId(e.target.value)}>
           {!accountId && <option value="">None</option>}
           {removed && <option value={removed.id}>{removed.name} (removed)</option>}
@@ -93,10 +93,7 @@ export function PlanEditForm({ rule, onDone }: { rule: Rule; onDone: () => void 
         {problem ? <p className="err">{problem}</p> : lines.map((l) => <p key={l}>{l}</p>)}
       </div>
       {error && <p className="err" role="alert">{error}</p>}
-      <div className="actions">
-        <button type="button" className="btn ghost" onClick={onDone}>Cancel</button>
-        <button type="submit" className="btn" disabled={!!problem}>Save plan</button>
-      </div>
+      <button type="submit" className="btn wide" disabled={!!problem}>Save plan</button>
     </form>
   );
 }
