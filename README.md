@@ -96,4 +96,6 @@ Open the address the terminal prints. `npm test` runs the tests and `npm run bui
 
 ## License
 
-No license has been chosen yet, so all rights are reserved. The Spectral and Hanken Grotesk fonts are under the [SIL Open Font License 1.1](LICENSES/).
+Ledger is under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You may use, copy, change and share it for free for any noncommercial purpose, such as tracking your own expenses, studying the code or a hobby project. Charities, schools and government institutions may use it too. If you share it, include the license and its copyright line. Commercial use is not allowed without permission.
+
+The Spectral and Hanken Grotesk fonts keep their own license, the [SIL Open Font License 1.1](LICENSES/).
